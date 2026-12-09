@@ -33,9 +33,10 @@ alt trangThaiQR == HOAT_DONG
   alt hopLe == true
     CTRL -> BAN : capNhatTrangThai(DANG_PHUC_VU)
     CTRL -> CTRL : khoiTaoPhienKhach(maBan)
+    CTRL -> ENT_KH : <<create>> KhachHang(maPhien)
     CTRL -> ENT_KH : ganBanTuQR(maBan)
     activate ENT_KH
-    ENT_KH --> CTRL : phienKhachHang
+    ENT_KH --> CTRL : void
     deactivate ENT_KH
     CTRL --> UI : thongTinBan, phienKhachHang
     UI --> KH : hienThiTrangChuVaThucDon(soBan)
@@ -83,7 +84,7 @@ MON --> CTRL : thongTinChiTietMon
 deactivate MON
 alt Món khả dụng (chưa NGUNG_BAN)
   CTRL --> UI : thongTinChiTietMon
-  UI --> KH : hienThiChiTietMon()
+  UI --> KH : hienThiChiTietMon(gia, hinhAnh, nguyenLieu, xuatXu, luotDat)
 else Món không khả dụng
   CTRL --> UI : baoLoi("Món ăn không khả dụng")
   UI --> KH : hienThiThongBaoLoi()
@@ -132,9 +133,11 @@ loop Chọn nhiều món vào giỏ
     UI --> KH : hienThiCanhBaoHetMon()
   end
   deactivate CTRL
+  deactivate UI
 end
 
 KH -> UI : nhanDatHang()
+activate UI
 UI -> CTRL : xacNhanTaoDon(maPhien)
 activate CTRL
 alt Giỏ hàng hợp lệ (>= 1 món CON_MON)
@@ -146,7 +149,7 @@ alt Giỏ hàng hợp lệ (>= 1 món CON_MON)
   DON --> CTRL : donHangMoi
   deactivate DON
   CTRL -> GIO : xoaSachGio()
-  CTRL --> UI : donHangMoi
+  CTRL --> UI : donHangMoi (maDonHang, tongTien)
   UI --> KH : chuyenManHinhThanhToanQR(UC11)
 else Giỏ hàng trống hoặc có món hết
   CTRL --> UI : baoLoi("Vui lòng kiểm tra lại giỏ hàng")
@@ -172,7 +175,7 @@ entity ":DonHang" as DON
 entity ":ChiTietDonHang" as CTDON
 
 alt Luồng Khách hàng theo dõi đơn
-  KH -> UI_KH : moManHinhTheoDoiDon()
+  KH -> UI_KH : chonXemDonHang(maDon)
   activate UI_KH
   UI_KH -> CTRL : layTrangThaiDon(maDon)
   activate CTRL
@@ -180,26 +183,30 @@ alt Luồng Khách hàng theo dõi đơn
   activate ENT_KH
   ENT_KH --> CTRL : danhSachDonTrongPhien
   deactivate ENT_KH
-  CTRL -> DON : tinhTongTien()
+  CTRL -> DON : layDanhSachChiTiet()
   activate DON
   DON -> CTDON : tinhThanhTien()
   activate CTDON
-  CTDON --> DON : thongTinChiTietMon
+  CTDON --> DON : thanhTien
   deactivate CTDON
-  DON --> CTRL : donHangVaTrangThai
+  DON --> CTRL : danhSachChiTietVaTrangThai
   deactivate DON
-  CTRL --> UI_KH : donHangVaTrangThai
+  CTRL --> UI_KH : danhSachChiTietVaTrangThai
   deactivate CTRL
   UI_KH --> KH : hienThiMonVaTrangThaiDon()
   deactivate UI_KH
 else Luồng Nhà bếp xem đơn cần chế biến
   BEP -> UI_BEP : moTabDanhSachDonBep()
   activate UI_BEP
-  UI_BEP -> CTRL : layTrangThaiDon(tatCaDonDaThanhToan)
+  UI_BEP -> CTRL : layDanhSachDonBep()
   activate CTRL
   CTRL -> ENT_BEP : xemDanhSachDonHang()
   activate ENT_BEP
-  ENT_BEP --> CTRL : danhSachDon
+  ENT_BEP -> DON : <<read>> donDaThanhToan
+  activate DON
+  DON --> ENT_BEP : danhSachDon (CHO_NHAN -> DA_XONG)
+  deactivate DON
+  ENT_BEP --> CTRL : danhSachDon (CHO_NHAN -> DA_XONG)
   deactivate ENT_BEP
   CTRL --> UI_BEP : danhSachDon
   deactivate CTRL
@@ -227,19 +234,19 @@ KH -> UI_KH : nhanGoiNhanVienHoTro(lyDo)
 activate UI_KH
 UI_KH -> CTRL : guiThongBaoHoTro(maBan, maPhien, lyDo)
 activate CTRL
-CTRL -> ENT_KH : guiYeuCauHoTro(lyDo)
-activate ENT_KH
-ENT_KH --> CTRL : thongTinPhienKhach
-deactivate ENT_KH
 CTRL -> BAN : kiemTraKhaDung()
 activate BAN
 BAN --> CTRL : hopLe, soBan
 deactivate BAN
-alt Phiên gắn bàn hợp lệ
-  CTRL -> HT : taoYeuCau(maBan, lyDo)
+alt Phiên gắn bàn hợp lệ (hopLe == true)
+  CTRL -> ENT_KH : guiYeuCauHoTro(lyDo)
+  activate ENT_KH
+  ENT_KH -> HT : taoYeuCau(maBan, lyDo)
   activate HT
-  HT --> CTRL : yeuCauMoi (MOI_GUI)
+  HT --> ENT_KH : yeuCauMoi (MOI_GUI)
   deactivate HT
+  ENT_KH --> CTRL : yeuCauMoi
+  deactivate ENT_KH
   CTRL --> UI_KH : xacNhanDaGuiYeuCau()
   UI_KH --> KH : hienThiThongBao("Nhân viên đang tới hỗ trợ")
   CTRL -> UI_NV : hienThiThongBaoHoTro(soBan, lyDo)
@@ -322,44 +329,48 @@ CTRL -> ENT_QL : dangNhap(tenDN, matKhau)
 activate ENT_QL
 ENT_QL --> CTRL : xacThucThanhCong
 deactivate ENT_QL
-CTRL --> UI : choPhepTruyCap
+CTRL --> UI : xacThucThanhCong
 deactivate CTRL
 
-alt Thêm mới hoặc Chỉnh sửa món ăn
-  QL -> UI : nhapThongTinMonVaLuu(monAn)
-  UI -> CTRL : luuThongTinMon(monAn)
-  activate CTRL
-  CTRL -> ENT_QL : capNhatThucDon(monAn)
-  activate ENT_QL
-  CTRL -> DM : layDanhSachMonThuocDanhMuc()
-  activate DM
-  DM --> CTRL : danhMucHopLe
-  deactivate DM
-  alt Dữ liệu món hợp lệ
-    CTRL -> MON : <<create / update>> MonAn
-    activate MON
-    MON --> CTRL : true
-    deactivate MON
-    ENT_QL --> CTRL : true
+alt xacThucThanhCong == true
+  alt Thêm mới hoặc Chỉnh sửa món ăn
+    QL -> UI : nhapThongTinMonVaLuu(monAn)
+    UI -> CTRL : luuThongTinMon(monAn)
+    activate CTRL
+    CTRL -> ENT_QL : capNhatThucDon(monAn)
+    activate ENT_QL
+    ENT_QL --> CTRL : xacNhanQuyenHopLe
     deactivate ENT_QL
-    CTRL --> UI : luuThanhCong
-    UI --> QL : hienThiThucDonCapNhat()
-  else Dữ liệu không hợp lệ
-    CTRL --> UI : baoLoi("Dữ liệu món ăn không hợp lệ")
-    UI --> QL : hienThiThongBaoLoi()
+    CTRL -> DM : <<read>> kiemTraTonTai(maDanhMuc)
+    activate DM
+    DM --> CTRL : danhMucHopLe
+    deactivate DM
+    alt Dữ liệu món hợp lệ
+      CTRL -> MON : <<create / update>> MonAn
+      activate MON
+      MON --> CTRL : true
+      deactivate MON
+      CTRL --> UI : luuThanhCong
+      UI --> QL : hienThiThucDonCapNhat()
+    else Dữ liệu không hợp lệ
+      CTRL --> UI : baoLoi("Dữ liệu món ăn không hợp lệ")
+      UI --> QL : hienThiThongBaoLoi()
+    end
+    deactivate CTRL
+  else Ngừng bán / Xóa mềm món ăn
+    QL -> UI : chonNgungBanMon(maMon)
+    UI -> CTRL : xoaHoacNgungBanMon(maMon)
+    activate CTRL
+    CTRL -> MON : doiTrangThai(NGUNG_BAN)
+    activate MON
+    MON --> CTRL : void
+    deactivate MON
+    CTRL --> UI : anMonKhoiMenuThanhCong
+    deactivate CTRL
+    UI --> QL : capNhatDanhSachMon()
   end
-  deactivate CTRL
-else Ngừng bán / Xóa mềm món ăn
-  QL -> UI : chonNgungBanMon(maMon)
-  UI -> CTRL : xoaHoacNgungBanMon(maMon)
-  activate CTRL
-  CTRL -> MON : doiTrangThai(NGUNG_BAN)
-  activate MON
-  MON --> CTRL : true
-  deactivate MON
-  CTRL --> UI : anMonKhoiMenuThanhCong
-  deactivate CTRL
-  UI --> QL : capNhatDanhSachMon()
+else Sai tài khoản hoặc mật khẩu
+  UI --> QL : baoLoi("Đăng nhập thất bại")
 end
 deactivate UI
 @enduml
@@ -382,6 +393,8 @@ UI -> CTRL : taoHoacCapNhatBanQR(banAn, thietKe)
 activate CTRL
 CTRL -> ENT_QL : quanLyBanVaQR(banAn)
 activate ENT_QL
+ENT_QL --> CTRL : xacNhanQuyenHopLe
+deactivate ENT_QL
 alt Thêm bàn mới
   CTRL -> BAN : <<create>> BanAn(soBan, sucChua, viTri)
   activate BAN
@@ -390,9 +403,8 @@ alt Thêm bàn mới
   deactivate BAN
   CTRL -> QR : sinhAnhQR(urlDich, thietKe)
   activate QR
-  QR --> CTRL : maQRMoi
+  QR --> CTRL : duLieuAnhQR
   deactivate QR
-  ENT_QL --> CTRL : maQRMoi
   CTRL --> UI : maQRMoi
   UI --> QL : hienThiVaChoTaiAnhQR()
 else Cập nhật thiết kế mã QR cho bàn hiện có
@@ -403,13 +415,11 @@ else Cập nhật thiết kế mã QR cho bàn hiện có
   CTRL -> QR : capNhatThietKe(thietKe)
   CTRL -> QR : sinhAnhQR(urlDich, thietKe)
   activate QR
-  QR --> CTRL : maQRDaCapNhat
+  QR --> CTRL : duLieuAnhQRMoi
   deactivate QR
-  ENT_QL --> CTRL : maQRDaCapNhat
   CTRL --> UI : maQRDaCapNhat
   UI --> QL : hienThiAnhQRMoi()
 end
-deactivate ENT_QL
 deactivate CTRL
 deactivate UI
 @enduml
@@ -434,39 +444,38 @@ UI -> CTRL : taoBaoCaoDashboard(tuNgay, denNgay)
 activate CTRL
 CTRL -> ENT_QL : xemBaoCao(tuNgay, denNgay)
 activate ENT_QL
+ENT_QL --> CTRL : xacNhanQuyenHopLe
+deactivate ENT_QL
 alt tuNgay <= denNgay
   CTRL -> BC : tongHopDoanhThu(tuNgay, denNgay)
   activate BC
-  BC -> DON : tinhTongTien()
+  BC -> DON : <<read>> donHangHopLe
   activate DON
   DON --> BC : doanhThuDonHopLe
   deactivate DON
   BC --> CTRL : tongDoanhThu
 
   CTRL -> BC : thongKeMonPhoBien(topN)
-  BC -> MON : layChiTietMon()
+  BC -> MON : <<read>> soLuotDatTrongThang
   activate MON
   MON --> BC : danhSachMonBanChay
   deactivate MON
   BC --> CTRL : danhSachMonBanChay
 
   CTRL -> BC : thongKeMonBiPhanAnh()
-  BC -> DG : docDanhSachPhanHoi()
+  BC -> DG : <<read>> danhSachPhanHoi
   activate DG
   DG --> BC : danhSachPhanHoi
   deactivate DG
   BC --> CTRL : baoCaoTongHop
   deactivate BC
 
-  ENT_QL --> CTRL : baoCaoTongHop
   CTRL --> UI : baoCaoTongHop
   UI --> QL : hienThiDashboardBaoCao()
 else Khoảng thời gian không hợp lệ
-  ENT_QL --> CTRL : baoLoi
   CTRL --> UI : baoLoi("Khoảng thời gian không hợp lệ")
   UI --> QL : hienThiThongBaoLoi()
 end
-deactivate ENT_QL
 deactivate CTRL
 deactivate UI
 @enduml
@@ -478,47 +487,62 @@ skinparam defaultFontName "Times New Roman"
 
 actor "Khách hàng" as KH
 actor "Quản lý" as QL
-boundary ":GiaoDienDanhGia" as UI
+boundary ":GiaoDienDanhGia" as UI_KH
+boundary ":GiaoDienQuanLyPhanHoi" as UI_QL
 control ":DieuKhienHoTroVaPhanHoi" as CTRL
 entity ":DonHang" as DON
 entity ":DanhGiaPhanHoi" as DG
 entity ":MonAn" as MON
 entity ":QuanLy" as ENT_QL
 
-KH -> UI : moMucPhanHoi(maDon)
-activate UI
-UI -> CTRL : taiDanhSachMonTrongDon(maDon)
+KH -> UI_KH : moMucPhanHoi(maDon)
+activate UI_KH
+UI_KH -> CTRL : taiDanhSachMonTrongDon(maDon)
 activate CTRL
-CTRL -> DON : tinhTongTien()
+CTRL -> DON : layDanhSachChiTiet()
 activate DON
 DON --> CTRL : danhSachMonDaDat
 deactivate DON
-CTRL --> UI : danhSachMonDaDat
+CTRL --> UI_KH : danhSachMonDaDat
 deactivate CTRL
-UI --> KH : hienThiDanhSachMonDeChon()
+UI_KH --> KH : hienThiDanhSachMonDeChon()
 
-KH -> UI : guiDanhGiaPhanHoi(maDon, maMon, soSao, noiDung)
-UI -> CTRL : luuDanhGiaKhachHang(maDon, maMon, soSao, noiDung)
+KH -> UI_KH : guiDanhGiaPhanHoi(maDon, maMon, soSao, noiDung)
+UI_KH -> CTRL : luuDanhGiaKhachHang(maDon, maMon, soSao, noiDung)
 activate CTRL
 CTRL -> DG : guiDanhGia(soSao, noiDung)
 activate DG
-alt 1 <= soSao <= 5 và món thuộc đơn đã đặt
-  DG --> CTRL : true (MOI_GUI)
+DG --> CTRL : hopLe
+deactivate DG
+alt 1 <= soSao <= 5, món thuộc đơn đã đặt và chưa đánh giá trùng
   CTRL -> MON : capNhatDiemDanhGia(soSao)
-  CTRL --> UI : guiThanhCong
-  UI --> KH : hienThiCamOn("Phản hồi đã gửi về Quản lý")
-  QL -> ENT_QL : xemVaXuLyPhanHoi(maDG, ghiChu)
+  CTRL --> UI_KH : guiThanhCong
+  UI_KH --> KH : hienThiCamOn("Phản hồi đã gửi về Quản lý")
+else Dữ liệu không hợp lệ hoặc đã đánh giá trùng
+  CTRL --> UI_KH : baoLoi("Thông tin đánh giá không hợp lệ")
+  UI_KH --> KH : hienThiThongBaoLoi()
+end
+deactivate CTRL
+deactivate UI_KH
+
+opt Quản lý xem và xử lý phản hồi nội bộ (khi đã lưu thành công)
+  QL -> UI_QL : moTrangQuanLyPhanHoiVaXuLy(maDG, ghiChu)
+  activate UI_QL
+  UI_QL -> CTRL : xuLyPhanHoiQuanLy(maDG, ghiChu)
+  activate CTRL
+  CTRL -> ENT_QL : xemVaXuLyPhanHoi(maDG, ghiChu)
   activate ENT_QL
   ENT_QL -> DG : danhDauDaXuLy()
+  activate DG
+  DG --> ENT_QL : hoanTat
+  deactivate DG
+  ENT_QL --> CTRL : hoanTat
   deactivate ENT_QL
-else Dữ liệu không hợp lệ
-  DG --> CTRL : false
-  CTRL --> UI : baoLoi("Thông tin đánh giá không hợp lệ")
-  UI --> KH : hienThiThongBaoLoi()
+  CTRL --> UI_QL : capNhatTrangThaiPhanHoi()
+  deactivate CTRL
+  UI_QL --> QL : hienThiDaXuLy()
+  deactivate UI_QL
 end
-deactivate DG
-deactivate CTRL
-deactivate UI
 @enduml
 
 @startuml UC11_ThanhToanBangQR
@@ -534,8 +558,9 @@ entity ":DonHang" as DON
 entity ":ThanhToanQR" as TT
 entity ":MonAn" as MON
 
-UI -> CTRL : khoiTaoThanhToanQR(maDon)
+KH -> UI : yeuCauThanhToanQR(maDon)
 activate UI
+UI -> CTRL : khoiTaoThanhToanQR(maDon)
 activate CTRL
 CTRL -> DON : tinhTongTien()
 activate DON
@@ -548,29 +573,34 @@ deactivate TT
 CTRL --> UI : thongTinThanhToanQR
 deactivate CTRL
 UI --> KH : hienThiMaVietQR(soTien, maDon)
+deactivate UI
 
 KH -> SEPAY : quetQRVaChuyenKhoan()
 SEPAY -> CTRL : nhanXacNhanChuyenKhoan(maTT, maGDSePay, soTienNhan)
 activate CTRL
 CTRL -> TT : xacNhanThanhToanThanhCong(maGDSePay, soTienNhan)
 activate TT
+TT --> CTRL : hopLe
+deactivate TT
 alt Giao dịch hợp lệ (chưa trùng maGDSePay & đủ tiền)
-  TT --> CTRL : true (THANH_CONG)
   CTRL -> DON : chuyenTrangThai(CHO_NHAN)
   activate DON
   DON -> DON : guiThongBaoBep()
   deactivate DON
-  CTRL -> MON : tangLuotDatThang(soLuong)
-  CTRL --> UI : thongBaoThanhToanThanhCong()
+  loop Với từng món trong DonHang
+    CTRL -> MON : tangLuotDatThang(soLuong)
+  end
+  CTRL -> UI : thongBaoThanhToanThanhCong()
+  activate UI
   UI --> KH : chuyenManHinhTheoDoiDon(UC04)
+  deactivate UI
 else Trùng giao dịch / Thiếu tiền / Hết hạn
-  TT --> CTRL : false
-  CTRL --> UI : thongBaoCanhBaoThanhToan()
+  CTRL -> UI : thongBaoCanhBaoThanhToan()
+  activate UI
   UI --> KH : hienThiLoiVaHuongDanLienHeNhanVien()
+  deactivate UI
 end
-deactivate TT
 deactivate CTRL
-deactivate UI
 @enduml
 
 @startuml UC12_HuyMonHoacHuyDonHang
@@ -593,8 +623,10 @@ UI -> CTRL : xuLyHuyMonHoacDon(maDon, maChiTiet, lyDo)
 activate CTRL
 CTRL -> ENT_BEP : huyMonHoacDon(maDon, maChiTiet, lyDo)
 activate ENT_BEP
+ENT_BEP --> CTRL : xacNhanQuyenHopLe
+deactivate ENT_BEP
 alt Món/đơn chưa hoàn thành (chưa DA_XONG)
-  alt Hủy lẻ một món trong đơn
+  alt Hủy lẻ một món trong đơn (còn món hợp lệ khác)
     CTRL -> CTDON : huyMonTrongDon(lyDo)
     CTRL -> MON : doiTrangThai(TAM_HET)
     CTRL -> DON : tinhTongTien()
@@ -602,22 +634,23 @@ alt Món/đơn chưa hoàn thành (chưa DA_XONG)
     DON --> CTRL : tongTienMoi
     deactivate DON
     CTRL -> TT : danhDauHoanTien(soTienMonHuy)
-  else Hủy toàn bộ đơn hàng
+  else Hủy toàn bộ đơn (hoặc mọi món trong đơn đều đã hủy)
     CTRL -> DON : huyDon(lyDo)
     activate DON
+    loop Với từng món chưa hủy trong đơn
+      DON -> CTDON : huyMonTrongDon(lyDo)
+    end
+    DON -> DON : tinhTongTien()
     DON --> CTRL : true (DA_HUY)
     deactivate DON
     CTRL -> TT : danhDauHoanTien(tongTienDon)
   end
-  ENT_BEP --> CTRL : true
   CTRL --> UI : huyThanhCongVaBaoNhanVienHoanTien
   UI --> BEP : capNhatTrangThaiDonVaThongBaoKhach()
 else Món/đơn đã DA_XONG
-  ENT_BEP --> CTRL : false
   CTRL --> UI : baoLoi("Không thể hủy món đã hoàn thành")
   UI --> BEP : hienThiThongBaoLoi()
 end
-deactivate ENT_BEP
 deactivate CTRL
 deactivate UI
 @enduml

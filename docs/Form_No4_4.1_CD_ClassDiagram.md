@@ -14,7 +14,7 @@
 | **Lớp MH:** | `<SV tự điền>` |
 | **Học kỳ/ Năm học:** | `<SV tự điền>` |
 | **STT Nhóm:** | 3 |
-| **DS Thành viên:** | 1. Lương Anh Minh *(lọc giữ đúng 4 thành viên hiện tại trước khi in)*<br>2. Trần Thượng Anh Tuấn<br>3. Nguyễn Văn Chương<br>4. Nguyễn Đình Dương<br>*(5. Trần Anh Bảo — xóa nếu đã rút khỏi nhóm)* |
+| **DS Thành viên:** | 1. Lương Anh Minh<br>2. Trần Thượng Anh Tuấn<br>3. Nguyễn Văn Chương<br>4. Nguyễn Đình Dương<br>5. Trần Anh Bảo<br>*(Lưu ý: File PD/CRS/RA gốc đang ghi 5 tên, trong khi `GEMINI.md` ghi nhóm 4 người — nhóm tự xóa đúng 1 tên không tham gia trước khi in)* |
 | **Tên tài liệu:** | Thiết kế cấu trúc hệ thống & Hành vi thực hiện tính năng (`4.1 CD` & `4.2 SD`) |
 | **Ký hiệu tài liệu:** | **Form No.4/CD/Ver 1.0** |
 
@@ -235,6 +235,7 @@ Quy ước mức độ truy cập (Visibility) chuẩn UML: `-` (Private), `#` (
   - `- lyDoHuy : String` — Ghi chú lý do nếu đơn bị hủy (mặc định rỗng).
 - **Phương thức:**
   - `+ taoTuGioHang(gio: GioHang) : DonHang` — Khởi tạo đơn hàng ở trạng thái `CHO_THANH_TOAN` (`UC03`).
+  - `+ layDanhSachChiTiet() : List<ChiTietDonHang>` — Trả về danh sách các dòng món đã đặt trong đơn (`UC04`, `UC10`).
   - `+ tinhTongTien() : double` — Cộng tổng thành tiền các `ChiTietDonHang` còn hiệu lực (không tính món `DA_HUY`).
   - `+ chuyenTrangThai(trangThaiMoi: EnumTrangThaiDon) : boolean` — Chuyển trạng thái hợp lệ (`UC06`, `UC11`).
   - `+ huyDon(lyDo: String) : boolean` — Chuyển đơn sang `DA_HUY` và lưu lý do hủy (`UC12`).
@@ -262,10 +263,11 @@ Quy ước mức độ truy cập (Visibility) chuẩn UML: `-` (Private), `#` (
   - `- maDonHang : String` — Khóa ngoại liên kết `1–1` với `DonHang`.
   - `- maGiaoDichSePay : String` — Mã giao dịch duy nhất từ SePay (`Unique`, chống ghi nhận trùng/idempotency).
   - `- soTienCanTra : double` — Số tiền tự động gán bằng `DonHang.tongTien`.
+  - `- soTienHoanTra : double` — Tổng số tiền hoàn lại cho khách khi bếp hủy món/đơn (`>= 0`, mặc định `0`).
   - `- chuoiQRThanhToan : String` — Dữ liệu mã VietQR chứa sẵn số tiền và mã đơn hàng.
   - `- thoiGianTao : DateTime` — Thời điểm sinh mã QR thanh toán.
   - `- thoiGianXacNhan : DateTime` — Thời điểm SePay Webhook xác nhận giao dịch thành công.
-  - `- trangThaiThanhToan : EnumTrangThaiTT` — Giá trị: `KHOI_TAO`, `CHO_CHUYEN_KHOAN`, `THANH_CONG`, `THAT_BAI`, `HET_HAN`, `DA_HOAN_TIEN`.
+  - `- trangThaiThanhToan : EnumTrangThaiTT` — Giá trị: `KHOI_TAO`, `CHO_CHUYEN_KHOAN`, `THANH_CONG`, `THAT_BAI`, `HET_HAN`, `HOAN_TIEN_MOT_PHAN`, `DA_HOAN_TIEN`.
 - **Phương thức:**
   - `+ taoMaQRThanhToan(maDon: String, soTien: double) : String` (`UC11`)
   - `+ xacNhanThanhToanThanhCong(maGDSePay: String, soTienNhan: double) : boolean` — Đối chiếu mã giao dịch duy nhất và đủ số tiền trước khi chuyển `THANH_CONG` (`UC11`).
@@ -330,24 +332,25 @@ Quy ước mức độ truy cập (Visibility) chuẩn UML: `-` (Private), `#` (
 | 4 | `DanhMucMon` | Kết tập (`Aggregation`) | `MonAn` | `1 : 0..*` | Một danh mục gồm nhiều món ăn; món ăn có thể chuyển sang danh mục khác. |
 | 5 | `GioHang` | Hợp thành (`Composition`) | `ChiTietGioHang` | `1 : 0..*` | Giỏ hàng chứa các dòng món chọn; xóa giỏ hàng thì chi tiết giỏ bị xóa theo. |
 | 6 | `DonHang` | Hợp thành (`Composition`) | `ChiTietDonHang` | `1 : 1..*` | Đơn hàng bắt buộc chứa ít nhất 1 món ăn; không tồn tại chi tiết rời rạc ngoài đơn. |
-| 7 | `KhachHang` | Kết hợp (`Association`) | `GioHang` | `1 : 0..1` | Mỗi phiên khách hàng có tối đa 1 giỏ hàng đang thao tác. |
-| 8 | `KhachHang` | Kết hợp (`Association`) | `DonHang` | `1 : 0..*` | Một phiên khách có thể đặt một hoặc nhiều đơn hàng khi ngồi tại bàn. |
-| 9 | `BanAn` | Kết hợp (`Association`) | `DonHang` | `1 : 0..*` | Một bàn tiếp nhận nhiều đơn hàng theo thời gian; mỗi đơn gắn với đúng 1 bàn. |
-| 10 | `DonHang` | Kết hợp (`Association`) | `ThanhToanQR` | `1 : 0..1` | Mỗi đơn hàng phát sinh 1 giao dịch thanh toán VietQR tương ứng tổng tiền. |
-| 11 | `MonAn` | Kết hợp (`Association`) | `ChiTietGioHang` | `1 : 0..*` | Một món ăn có thể được chọn vào nhiều dòng chi tiết giỏ hàng khác nhau. |
-| 12 | `MonAn` | Kết hợp (`Association`) | `ChiTietDonHang` | `1 : 0..*` | Một món ăn xuất hiện trong nhiều dòng chi tiết đơn hàng của nhiều khách. |
-| 13 | `MonAn` | Kết hợp (`Association`) | `DanhGiaPhanHoi` | `1 : 0..*` | Một món ăn có thể nhận nhiều đánh giá sao và phản ánh từ khách hàng. |
-| 14 | `DonHang` | Kết hợp (`Association`) | `DanhGiaPhanHoi` | `1 : 0..*` | Đánh giá/phản ánh gắn với các món ăn thực tế có trong đơn hàng đã đặt. |
-| 15 | `KhachHang` | Kết hợp (`Association`) | `DanhGiaPhanHoi` | `1 : 0..*` | Một phiên khách hàng có thể gửi đánh giá/phản ánh về các món đã dùng. |
-| 16 | `BanAn` | Kết hợp (`Association`) | `YeuCauHoTro` | `1 : 0..*` | Một bàn có thể phát sinh nhiều yêu cầu gọi nhân viên hỗ trợ. |
-| 17 | `KhachHang` | Kết hợp (`Association`) | `YeuCauHoTro` | `1 : 0..*` | Khách hàng gửi yêu cầu gọi nhân viên hỗ trợ trong phiên ngồi tại bàn. |
-| 18 | `NhaBep` | Kết hợp (`Association`) | `DonHang` | `1 : 0..*` | Bộ phận Bếp tiếp nhận, cập nhật trạng thái hoặc hủy các đơn đã thanh toán. |
-| 19 | `NhaBep` | Kết hợp (`Association`) | `YeuCauHoTro` | `1 : 0..*` | Bộ phận Nhân viên (Tab Nhân viên) tiếp nhận và xử lý yêu cầu hỗ trợ bàn. |
-| 20 | `QuanLy` | Kết hợp (`Association`) | `MonAn` | `1 : 0..*` | Quản lý thêm, sửa, bật/tắt trạng thái hoặc xóa mềm (`NGUNG_BAN`) món ăn. |
-| 21 | `QuanLy` | Kết hợp (`Association`) | `BanAn` | `1 : 0..*` | Quản lý thêm, sửa bàn và cấu hình mã QR tương ứng. |
-| 22 | `QuanLy` | Kết hợp (`Association`) | `DanhGiaPhanHoi` | `1 : 0..*` | Quản lý xem và xử lý toàn bộ đánh giá/phản ánh gửi về trang Quản lý. |
-| 23 | `QuanLy` | Phụ thuộc (`Dependency`) | `BaoCaoThongKe` | — | Quản lý truy xuất và xem báo cáo tổng hợp trên Dashboard (`UC09`). |
-| 24 | `BaoCaoThongKe` | Phụ thuộc (`Dependency`) | `DonHang`, `MonAn`, `DanhGiaPhanHoi` | — | `BaoCaoThongKe` đọc và tổng hợp dữ liệu từ 3 lớp này mà không sở hữu vòng đời của chúng. |
+| 7 | `BanAn` | Kết hợp (`Association`) | `KhachHang` | `0..1 : 0..*` | Một bàn gắn với nhiều phiên khách quét QR; khách xem từ xa chưa gắn bàn (`0..1`). |
+| 8 | `KhachHang` | Kết hợp (`Association`) | `GioHang` | `1 : 0..1` | Mỗi phiên khách hàng có tối đa 1 giỏ hàng đang thao tác. |
+| 9 | `KhachHang` | Kết hợp (`Association`) | `DonHang` | `1 : 0..*` | Một phiên khách có thể đặt một hoặc nhiều đơn hàng khi ngồi tại bàn. |
+| 10 | `BanAn` | Kết hợp (`Association`) | `DonHang` | `1 : 0..*` | Một bàn tiếp nhận nhiều đơn hàng theo thời gian; mỗi đơn gắn với đúng 1 bàn. |
+| 11 | `DonHang` | Kết hợp (`Association`) | `ThanhToanQR` | `1 : 0..1` | Mỗi đơn hàng phát sinh 1 giao dịch thanh toán VietQR tương ứng tổng tiền. |
+| 12 | `MonAn` | Kết hợp (`Association`) | `ChiTietGioHang` | `1 : 0..*` | Một món ăn có thể được chọn vào nhiều dòng chi tiết giỏ hàng khác nhau. |
+| 13 | `MonAn` | Kết hợp (`Association`) | `ChiTietDonHang` | `1 : 0..*` | Một món ăn xuất hiện trong nhiều dòng chi tiết đơn hàng của nhiều khách. |
+| 14 | `MonAn` | Kết hợp (`Association`) | `DanhGiaPhanHoi` | `1 : 0..*` | Một món ăn có thể nhận nhiều đánh giá sao và phản ánh từ khách hàng. |
+| 15 | `DonHang` | Kết hợp (`Association`) | `DanhGiaPhanHoi` | `1 : 0..*` | Đánh giá/phản ánh gắn với các món ăn thực tế có trong đơn hàng đã đặt. |
+| 16 | `KhachHang` | Kết hợp (`Association`) | `DanhGiaPhanHoi` | `1 : 0..*` | Một phiên khách hàng có thể gửi đánh giá/phản ánh về các món đã dùng. |
+| 17 | `BanAn` | Kết hợp (`Association`) | `YeuCauHoTro` | `1 : 0..*` | Một bàn có thể phát sinh nhiều yêu cầu gọi nhân viên hỗ trợ. |
+| 18 | `KhachHang` | Kết hợp (`Association`) | `YeuCauHoTro` | `1 : 0..*` | Khách hàng gửi yêu cầu gọi nhân viên hỗ trợ trong phiên ngồi tại bàn. |
+| 19 | `NhaBep` | Kết hợp (`Association`) | `DonHang` | `0..1 : 0..*` | Bộ phận Bếp tiếp nhận, cập nhật trạng thái hoặc hủy các đơn đã thanh toán (`0..1` khi đơn chưa giao bếp). |
+| 20 | `NhaBep` | Kết hợp (`Association`) | `YeuCauHoTro` | `0..1 : 0..*` | Bộ phận Nhân viên (Tab Nhân viên) tiếp nhận và xử lý yêu cầu hỗ trợ bàn (`0..1` khi mới gửi). |
+| 21 | `QuanLy` | Kết hợp (`Association`) | `DanhGiaPhanHoi` | `0..1 : 0..*` | Quản lý xem và xử lý toàn bộ đánh giá/phản ánh gửi về trang Quản lý (`0..1` khi mới gửi). |
+| 22 | `QuanLy` | Phụ thuộc (`Dependency`) | `MonAn` | — | Quản lý thực hiện thêm, sửa, bật/tắt trạng thái hoặc xóa mềm (`NGUNG_BAN`) món ăn (`UC07`). |
+| 23 | `QuanLy` | Phụ thuộc (`Dependency`) | `BanAn` | — | Quản lý thực hiện thêm, sửa bàn và sinh/cập nhật mã QR tương ứng (`UC08`). |
+| 24 | `QuanLy` | Phụ thuộc (`Dependency`) | `BaoCaoThongKe` | — | Quản lý truy xuất và xem báo cáo tổng hợp trên Dashboard (`UC09`). |
+| 25 | `BaoCaoThongKe` | Phụ thuộc (`Dependency`) | `DonHang`, `MonAn`, `DanhGiaPhanHoi` | — | `BaoCaoThongKe` đọc và tổng hợp dữ liệu từ 3 lớp này mà không sở hữu vòng đời của chúng. |
 
 ---
 
@@ -485,6 +488,7 @@ classDiagram
         -trangThaiDon : EnumTrangThaiDon
         -lyDoHuy : String
         +taoTuGioHang(gio) DonHang
+        +layDanhSachChiTiet() List~ChiTietDonHang~
         +tinhTongTien() double
         +chuyenTrangThai(trangThaiMoi) boolean
         +huyDon(lyDo) boolean
@@ -509,6 +513,7 @@ classDiagram
         -maDonHang : String
         -maGiaoDichSePay : String
         -soTienCanTra : double
+        -soTienHoanTra : double
         -chuoiQRThanhToan : String
         -thoiGianTao : DateTime
         -thoiGianXacNhan : DateTime
@@ -563,6 +568,7 @@ classDiagram
     GioHang "1" *-- "0..*" ChiTietGioHang : chứa
     DonHang "1" *-- "1..*" ChiTietDonHang : gồm
 
+    BanAn "0..1" -- "0..*" KhachHang : gắn phiên
     KhachHang "1" -- "0..1" GioHang : tạo
     KhachHang "1" -- "0..*" DonHang : đặt
     BanAn "1" -- "0..*" DonHang : phát sinh
@@ -576,13 +582,13 @@ classDiagram
 
     BanAn "1" -- "0..*" YeuCauHoTro : phát sinh
     KhachHang "1" -- "0..*" YeuCauHoTro : gửi
-    NhaBep "1" -- "0..*" DonHang : chế biến
-    NhaBep "1" -- "0..*" YeuCauHoTro : xử lý
+    NhaBep "0..1" -- "0..*" DonHang : chế biến
+    NhaBep "0..1" -- "0..*" YeuCauHoTro : xử lý
 
-    QuanLy "1" -- "0..*" MonAn : quản lý
-    QuanLy "1" -- "0..*" BanAn : quản lý
-    QuanLy "1" -- "0..*" DanhGiaPhanHoi : xem/xử lý
+    QuanLy "0..1" -- "0..*" DanhGiaPhanHoi : xem/xử lý
 
+    QuanLy ..> MonAn : quản lý
+    QuanLy ..> BanAn : quản lý
     QuanLy ..> BaoCaoThongKe : xem
     BaoCaoThongKe ..> DonHang : tổng hợp
     BaoCaoThongKe ..> MonAn : thống kê

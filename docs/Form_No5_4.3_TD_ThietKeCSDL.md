@@ -15,7 +15,7 @@
 | **Lớp MH:** | `<SV tự điền>` |
 | **Học kỳ/ Năm học:** | `<SV tự điền>` |
 | **STT Nhóm:** | 3 |
-| **DS Thành viên:** | 1. Lương Anh Minh *(lọc giữ đúng 4 thành viên hiện tại trước khi in)*<br>2. Trần Thượng Anh Tuấn<br>3. Nguyễn Văn Chương<br>4. Nguyễn Đình Dương<br>*(5. Trần Anh Bảo — xóa nếu đã rút khỏi nhóm)* |
+| **DS Thành viên:** | 1. Lương Anh Minh<br>2. Trần Thượng Anh Tuấn<br>3. Nguyễn Văn Chương<br>4. Nguyễn Đình Dương<br>5. Trần Anh Bảo<br>*(Lưu ý: File PD/CRS/RA gốc đang ghi 5 tên, trong khi `GEMINI.md` ghi nhóm 4 người — nhóm tự xóa đúng 1 tên không tham gia trước khi in)* |
 | **Tên tài liệu:** | Thiết kế cơ sở dữ liệu (Table Design – TD) |
 | **Ký hiệu tài liệu:** | **Form No.5/TD/Ver 1.0** |
 
@@ -45,8 +45,9 @@
    - **6 lớp Điều khiển (`DieuKhien...`):** Thuộc tầng xử lý nghiệp vụ (Backend), không lưu trữ dữ liệu.
    - **`BaoCaoThongKe`:** Lớp tổng hợp phân tích, số liệu được tính toán động (`SUM`, `COUNT`, `GROUP BY`) từ `DON_HANG`, `CHI_TIET_DON_HANG`, `MON_AN` và `DANH_GIA_PHAN_HOI`.
    - **`GioHang` và `ChiTietGioHang`:** Dữ liệu giỏ hàng tạm thời được lưu ở phiên trình duyệt khách hàng (`localStorage`) để phản hồi tức thì và tránh phát sinh bản ghi rác khi khách chưa đặt món; chỉ khi khách bấm xác nhận đặt đơn mới ghi chính thức vào `DON_HANG` và `CHI_TIET_DON_HANG`.
-2. **Ánh xạ quan hệ kế thừa (`NguoiDung` ← `QuanLy`, `NhaBep`):**
-   - Áp dụng chiến lược **Single Table Inheritance** (gộp thành 1 bảng duy nhất `NGUOI_DUNG`) phân biệt bằng cột `vai_tro` (`QUAN_LY` / `NHA_BEP`), giúp tối ưu xác thực đăng nhập tập trung và không phải `JOIN` nhiều bảng khi phân quyền.
+2. **Ánh xạ quan hệ kế thừa và các khóa ngoại quản trị (`4.1 CD → 4.3 TD`):**
+   - Áp dụng chiến lược **Single Table Inheritance** gộp `NguoiDung`, `QuanLy`, `NhaBep` thành 1 bảng duy nhất `NGUOI_DUNG` phân biệt bằng cột `vai_tro` (`QUAN_LY` / `NHA_BEP`); hai mã định danh lớp con (`maQuanLy`, `maNhaBep`) dùng chung khóa chính `ma_nguoi_dung`.
+   - 3 quan hệ Association `0..1 : 0..*` từ `NhaBep`/`QuanLy` sang `DonHang`, `YeuCauHoTro`, `DanhGiaPhanHoi` được hiện thực bằng 3 khóa ngoại tùy chọn (`ma_nguoi_xu_ly`, `ma_nguoi_tiep_nhan`, `ma_quan_ly_xu_ly`); còn quan hệ quản trị danh mục `QuanLy ..> MonAn`, `QuanLy ..> BanAn` là quan hệ phụ thuộc (`Dependency`) nên không phát sinh khóa ngoại trong `MON_AN` và `BAN_AN`.
 3. **Các nguyên tắc toàn vẹn dữ liệu cốt lõi:**
    - **Xóa mềm món ăn:** Dùng cột `trang_thai_mon = 'NGUNG_BAN'`, tuyệt đối không `DELETE` cứng món ăn để bảo toàn lịch sử `CHI_TIET_DON_HANG`.
    - **Chốt đơn giá lịch sử:** Lưu cố định `don_gia` tại thời điểm đặt trong `CHI_TIET_DON_HANG`.
@@ -230,7 +231,7 @@ erDiagram
 | STT | Thuộc tính | Kiểu dữ liệu | Miền giá trị / Kích thước | Ràng buộc | Ý nghĩa |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | 1 | `ma_phien_khach` | `VARCHAR` | 64 ký tự | `PK, NOT NULL` | Mã phiên truy cập duy nhất (`session_token`). |
-| 2 | `ma_ban_hien_tai` | `VARCHAR` | 20 ký tự | `FK → BAN_AN(ma_ban), NULL` | Mã bàn đang gắn kết (`NULL` nếu xem từ xa). |
+| 2 | `ma_ban_hien_tai` | `VARCHAR` | 20 ký tự | `FK → BAN_AN(ma_ban), NULL (NOT NULL khi TRUC_TIEP_TAI_BAN)` | Mã bàn đang gắn kết (`NULL` nếu xem từ xa). |
 | 3 | `thoi_gian_truy_cap` | `DATETIME2` | Ngày giờ hệ thống | `NOT NULL, DEFAULT GETDATE()` | Thời điểm khởi tạo phiên truy cập. |
 | 4 | `loai_truy_cap` | `VARCHAR` | 30 ký tự | `NOT NULL, CHECK ('TRUC_TIEP_TAI_BAN','TRUC_TUYEN_TU_XA')` | Phân loại khách ngồi tại bàn hay xem từ xa. |
 
@@ -263,7 +264,7 @@ erDiagram
 | 1 | `ma_danh_muc` | `VARCHAR` | 20 ký tự | `PK, NOT NULL` | Mã định danh danh mục (`DM_AU`, `DM_A`, `DM_TM`, `DM_NU`). |
 | 2 | `ten_danh_muc` | `NVARCHAR` | 100 ký tự | `UNIQUE, NOT NULL` | Tên nhóm món hiển thị trên thanh bộ lọc. |
 | 3 | `mo_ta` | `NVARCHAR` | 255 ký tự | `NULL` | Mô tả ngắn về danh mục món ăn. |
-| 4 | `thu_tu_hien_thi` | `INT` | `>= 0` | `NOT NULL, DEFAULT 0` | Thứ tự sắp xếp danh mục trên giao diện thực đơn. |
+| 4 | `thu_tu_hien_thi` | `INT` | `>= 0` | `NOT NULL, DEFAULT 0, CHECK (thu_tu_hien_thi >= 0)` | Thứ tự sắp xếp danh mục trên giao diện thực đơn. |
 
 #### 6. Bảng `MON_AN`
 
@@ -313,11 +314,11 @@ erDiagram
 | 1 | `ma_thanh_toan` | `VARCHAR` | 30 ký tự | `PK, NOT NULL` | Mã định danh giao dịch thanh toán QR. |
 | 2 | `ma_don_hang` | `VARCHAR` | 30 ký tự | `FK → DON_HANG(ma_don_hang), UNIQUE, NOT NULL` | Đơn hàng liên kết 1–1 với giao dịch thanh toán. |
 | 3 | `ma_giao_dich_sepay` | `VARCHAR` | 100 ký tự | `UNIQUE (Filtered WHERE NOT NULL), NULL` | Mã giao dịch duy nhất từ SePay Webhook chống trùng lặp. |
-| 4 | `so_tien_can_tra` | `DECIMAL(12,0)` | `> 0` | `NOT NULL, CHECK (so_tien_can_tra > 0)` | Số tiền gắn sẵn trên mã VietQR (= `DON_HANG.tong_tien`). |
+| 4 | `so_tien_can_tra` | `DECIMAL(12,0)` | `> 0` | `NOT NULL, CHECK (so_tien_can_tra > 0)` | Số tiền gốc gắn sẵn trên mã VietQR (= `DON_HANG.tong_tien` tại thời điểm tạo thanh toán). |
 | 5 | `so_tien_hoan_tra` | `DECIMAL(12,0)` | `0 .. so_tien_can_tra` | `NOT NULL, DEFAULT 0, CHECK (so_tien_hoan_tra >= 0 AND so_tien_hoan_tra <= so_tien_can_tra)` | Tổng số tiền hoàn lại cho khách khi Bếp hủy món/đơn (`UC12`). |
 | 6 | `chuoi_qr_thanh_toan` | `NVARCHAR(MAX)` | Chuỗi VietQR / URL | `NOT NULL` | Dữ liệu mã VietQR hiển thị cho khách quét. |
 | 7 | `thoi_gian_tao` | `DATETIME2` | Ngày giờ hệ thống | `NOT NULL, DEFAULT GETDATE()` | Thời điểm sinh mã QR thanh toán. |
-| 8 | `thoi_gian_xac_nhan` | `DATETIME2` | Ngày giờ hệ thống | `NULL` | Thời điểm SePay Webhook xác nhận tiền về thành công. |
+| 8 | `thoi_gian_xac_nhan` | `DATETIME2` | Ngày giờ hệ thống | `NULL, CHECK (thoi_gian_xac_nhan IS NULL OR thoi_gian_xac_nhan >= thoi_gian_tao)` | Thời điểm SePay Webhook xác nhận tiền về thành công. |
 | 9 | `trang_thai_thanh_toan` | `VARCHAR` | 25 ký tự | `NOT NULL, DEFAULT 'CHO_CHUYEN_KHOAN', CHECK ('KHOI_TAO','CHO_CHUYEN_KHOAN','THANH_CONG','THAT_BAI','HET_HAN','HOAN_TIEN_MOT_PHAN','DA_HOAN_TIEN')` | Trạng thái giao dịch thanh toán (hỗ trợ hoàn tiền một phần hoặc toàn bộ). |
 
 #### 10. Bảng `DANH_GIA_PHAN_HOI`
@@ -325,8 +326,8 @@ erDiagram
 | STT | Thuộc tính | Kiểu dữ liệu | Miền giá trị / Kích thước | Ràng buộc | Ý nghĩa |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | 1 | `ma_danh_gia` | `VARCHAR` | 30 ký tự | `PK, NOT NULL` | Mã định danh bản ghi đánh giá/phản ánh. |
-| 2 | `ma_mon` | `VARCHAR` | 20 ký tự | `FK → MON_AN(ma_mon), NOT NULL` | Món ăn được khách đánh giá/phản ánh. |
-| 3 | `ma_don_hang` | `VARCHAR` | 30 ký tự | `FK → DON_HANG(ma_don_hang), NOT NULL` | Đơn hàng xác minh khách đã đặt món này. |
+| 2 | `ma_mon` | `VARCHAR` | 20 ký tự | `FK → MON_AN(ma_mon), NOT NULL, UQ(ma_don_hang, ma_mon)` | Món ăn được khách đánh giá/phản ánh. |
+| 3 | `ma_don_hang` | `VARCHAR` | 30 ký tự | `FK → DON_HANG(ma_don_hang), NOT NULL, UQ(ma_don_hang, ma_mon)` | Đơn hàng xác minh khách đã đặt món này. |
 | 4 | `ma_phien_khach` | `VARCHAR` | 64 ký tự | `FK → KHACH_HANG(ma_phien_khach), NOT NULL` | Phiên khách hàng gửi phản hồi. |
 | 5 | `ma_quan_ly_xu_ly` | `VARCHAR` | 20 ký tự | `FK → NGUOI_DUNG(ma_nguoi_dung), NULL` | Quản lý đã xem/xử lý phản hồi trên Dashboard. |
 | 6 | `so_sao` | `INT` | `1 – 5` | `NOT NULL, CHECK (so_sao BETWEEN 1 AND 5)` | Điểm đánh giá chất lượng món ăn (1–5 sao). |
@@ -376,7 +377,7 @@ erDiagram
 | 6 | `RTN6` | **Đồng bộ tổng tiền đơn hàng ròng:** `DON_HANG.tong_tien` luôn bằng tổng `(so_luong * don_gia)` của các dòng `CHI_TIET_DON_HANG` thuộc đơn đó có `trang_thai_mon_trong_don <> 'DA_HUY'`. Món bị hủy (`DA_HUY`) không được cộng vào doanh thu ròng. |
 | 7 | `RTN7` | **Thanh toán trước khi đẩy sang Bếp:** `DON_HANG.trang_thai_don` chỉ được phép chuyển từ `CHO_THANH_TOAN` sang `CHO_NHAN` (và hiển thị ở Tab Bếp) khi bản ghi `THANH_TOAN_QR` tương ứng có `trang_thai_thanh_toan = 'THANH_CONG'`. |
 | 8 | `RTN8` | **Chống trùng giao dịch SePay (Idempotency):** `THANH_TOAN_QR.ma_giao_dich_sepay` phải là duy nhất trên toàn bảng khi khác `NULL`; đồng thời số tiền chuyển khoản xác nhận phải `>= THANH_TOAN_QR.so_tien_can_tra` và `THANH_TOAN_QR.thoi_gian_xac_nhan >= THANH_TOAN_QR.thoi_gian_tao`. |
-| 9 | `RTN9` | **Hủy món lẻ / Hủy toàn bộ đơn và Hoàn tiền:** Khi Bếp hủy lẻ 1 món trong đơn đã thanh toán, cộng dồn tiền món hủy vào `THANH_TOAN_QR.so_tien_hoan_tra` và chuyển `trang_thai_thanh_toan = 'HOAN_TIEN_MOT_PHAN'`. Nếu tất cả các dòng `CHI_TIET_DON_HANG` của một `DON_HANG` đều chuyển sang `DA_HUY` thì `DON_HANG.trang_thai_don` chuyển sang `DA_HUY` và `THANH_TOAN_QR.trang_thai_thanh_toan` cập nhật `DA_HOAN_TIEN`. |
+| 9 | `RTN9` | **Hủy món lẻ / Hủy toàn bộ đơn và Hoàn tiền:** Khi Bếp hủy lẻ 1 món trong đơn đã thanh toán, cộng dồn tiền món hủy vào `THANH_TOAN_QR.so_tien_hoan_tra`, chuyển `trang_thai_thanh_toan = 'HOAN_TIEN_MOT_PHAN'` và luôn đảm bảo `DON_HANG.tong_tien = THANH_TOAN_QR.so_tien_can_tra - THANH_TOAN_QR.so_tien_hoan_tra`. Nếu hủy toàn bộ đơn (hoặc mọi dòng `CHI_TIET_DON_HANG` đều `DA_HUY`) thì `DON_HANG.trang_thai_don = 'DA_HUY'`, `DON_HANG.tong_tien = 0` và `THANH_TOAN_QR.trang_thai_thanh_toan = 'DA_HOAN_TIEN'`. |
 | 10 | `RTN10` | **Xác minh món đã đặt & chống spam đánh giá:** Một bản ghi `DANH_GIA_PHAN_HOI(ma_don_hang, ma_mon)` chỉ hợp lệ khi cặp `(ma_don_hang, ma_mon)` tồn tại trong `CHI_TIET_DON_HANG`, `DON_HANG` thuộc đúng `ma_phien_khach` đó và mỗi món trong 1 đơn chỉ được đánh giá tối đa 1 lần (`UNIQUE(ma_don_hang, ma_mon)`). |
 | 11 | `RTN11` | **Phân quyền xử lý liên bảng:** `DANH_GIA_PHAN_HOI.ma_quan_ly_xu_ly` (khi khác `NULL`) phải tham chiếu tới `NGUOI_DUNG` có `vai_tro = 'QUAN_LY'`; còn `DON_HANG.ma_nguoi_xu_ly` và `YEU_CAU_HO_TRO.ma_nguoi_tiep_nhan` tham chiếu tới `NGUOI_DUNG` có `vai_tro = 'NHA_BEP'`. |
 | 12 | `RTN12` | **Ràng buộc thời gian nghiệp vụ:** Mọi `DON_HANG.thoi_gian_tao` và `YEU_CAU_HO_TRO.thoi_gian_gui` phải lớn hơn hoặc bằng `KHACH_HANG.thoi_gian_truy_cap` của phiên khách hàng tương ứng. |

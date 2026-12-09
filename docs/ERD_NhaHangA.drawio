@@ -89,7 +89,7 @@
         <mxCell id="t_dg" value="&lt;b&gt;DANH_GIA_PHAN_HOI&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#fff2cc;strokeColor=#d6b656;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="430" y="510" width="310" height="194" as="geometry" />
         </mxCell>
-        <mxCell id="t_dg_c" value="PK  ma_danh_gia : VARCHAR(30)&#xa;FK  ma_mon : VARCHAR(20)&#xa;FK  ma_don_hang : VARCHAR(30)&#xa;FK  ma_phien_khach : VARCHAR(64)&#xa;FK  ma_quan_ly_xu_ly : VARCHAR(20)&#xa;      so_sao : INT&#xa;      noi_dung_phan_hoi : NVARCHAR(1000)&#xa;      thoi_gian_gui : DATETIME2&#xa;      trang_thai_xu_ly : VARCHAR(20)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="t_dg">
+        <mxCell id="t_dg_c" value="PK  ma_danh_gia : VARCHAR(30)&#xa;FK,UQ ma_mon : VARCHAR(20)&#xa;FK,UQ ma_don_hang : VARCHAR(30)&#xa;FK  ma_phien_khach : VARCHAR(64)&#xa;FK  ma_quan_ly_xu_ly : VARCHAR(20)&#xa;      so_sao : INT&#xa;      noi_dung_phan_hoi : NVARCHAR(1000)&#xa;      thoi_gian_gui : DATETIME2&#xa;      trang_thai_xu_ly : VARCHAR(20)" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="t_dg">
           <mxGeometry y="26" width="310" height="168" as="geometry" />
         </mxCell>
 

@@ -42,7 +42,8 @@ CREATE TABLE KHACH_HANG (
     thoi_gian_truy_cap DATETIME2   NOT NULL DEFAULT GETDATE(),
     loai_truy_cap      VARCHAR(30) NOT NULL
                        CHECK (loai_truy_cap IN ('TRUC_TIEP_TAI_BAN', 'TRUC_TUYEN_TU_XA')),
-    CONSTRAINT FK_KHACHHANG_BANAN FOREIGN KEY (ma_ban_hien_tai) REFERENCES BAN_AN(ma_ban)
+    CONSTRAINT FK_KHACHHANG_BANAN FOREIGN KEY (ma_ban_hien_tai) REFERENCES BAN_AN(ma_ban),
+    CONSTRAINT CK_KHACHHANG_BAN   CHECK (loai_truy_cap = 'TRUC_TUYEN_TU_XA' OR ma_ban_hien_tai IS NOT NULL)
 );
 
 CREATE TABLE DANH_MUC_MON (
@@ -120,10 +121,13 @@ CREATE TABLE THANH_TOAN_QR (
     CONSTRAINT CK_THANHTOAN_THOIGIAN CHECK (thoi_gian_xac_nhan IS NULL OR thoi_gian_xac_nhan >= thoi_gian_tao)
 );
 
+GO
+
 -- Chống trùng mã giao dịch SePay (Idempotency) nhưng vẫn cho phép NULL khi chưa chuyển khoản
 CREATE UNIQUE INDEX UX_THANHTOAN_SEPAY_TX
 ON THANH_TOAN_QR(ma_giao_dich_sepay)
 WHERE ma_giao_dich_sepay IS NOT NULL;
+GO
 
 CREATE TABLE DANH_GIA_PHAN_HOI (
     ma_danh_gia       VARCHAR(30)    NOT NULL PRIMARY KEY,

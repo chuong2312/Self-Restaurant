@@ -151,6 +151,7 @@ class DonHang {
   - lyDoHuy : String
   --
   + taoTuGioHang(gio: GioHang) : DonHang
+  + layDanhSachChiTiet() : List<ChiTietDonHang>
   + tinhTongTien() : double
   + chuyenTrangThai(trangThaiMoi: EnumTrangThaiDon) : boolean
   + huyDon(lyDo: String) : boolean
@@ -176,6 +177,7 @@ class ThanhToanQR {
   - maDonHang : String
   - maGiaoDichSePay : String
   - soTienCanTra : double
+  - soTienHoanTra : double
   - chuoiQRThanhToan : String
   - thoiGianTao : DateTime
   - thoiGianXacNhan : DateTime
@@ -236,6 +238,7 @@ DanhMucMon "1" o-- "0..*" MonAn
 GioHang "1" *-- "0..*" ChiTietGioHang
 DonHang "1" *-- "1..*" ChiTietDonHang
 
+BanAn "0..1" -- "0..*" KhachHang
 KhachHang "1" -- "0..1" GioHang
 KhachHang "1" -- "0..*" DonHang
 BanAn "1" -- "0..*" DonHang
@@ -249,13 +252,13 @@ KhachHang "1" -- "0..*" DanhGiaPhanHoi
 
 BanAn "1" -- "0..*" YeuCauHoTro
 KhachHang "1" -- "0..*" YeuCauHoTro
-NhaBep "1" -- "0..*" DonHang
-NhaBep "1" -- "0..*" YeuCauHoTro
+NhaBep "0..1" -- "0..*" DonHang
+NhaBep "0..1" -- "0..*" YeuCauHoTro
 
-QuanLy "1" -- "0..*" MonAn
-QuanLy "1" -- "0..*" BanAn
-QuanLy "1" -- "0..*" DanhGiaPhanHoi
+QuanLy "0..1" -- "0..*" DanhGiaPhanHoi
 
+QuanLy ..> MonAn
+QuanLy ..> BanAn
 QuanLy ..> BaoCaoThongKe
 BaoCaoThongKe ..> DonHang
 BaoCaoThongKe ..> MonAn
