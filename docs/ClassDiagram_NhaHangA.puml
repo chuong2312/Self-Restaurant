@@ -1,0 +1,262 @@
+@startuml ClassDiagram_NhaHangA
+title Biểu đồ Lớp tổng thể (Class Diagram) – Hệ thống Gọi món QR Nhà hàng A
+
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype ortho
+skinparam roundcorner 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1E3A5F
+  HeaderBackgroundColor #E8F1FA
+  FontName Times New Roman
+  FontSize 12
+}
+
+' ===== NHÓM NGƯỜI DÙNG & TÁC NHÂN =====
+abstract class NguoiDung {
+  # maNguoiDung : String
+  # hoTen : String
+  # tenDangNhap : String
+  # matKhauMaHoa : String
+  # vaiTro : EnumVaiTro
+  # trangThaiHoatDong : boolean
+  --
+  + dangNhap(tenDN: String, matKhau: String) : boolean
+  + dangXuat() : void
+  + doiMatKhau(mkCu: String, mkMoi: String) : boolean
+}
+
+class QuanLy {
+  - maQuanLy : String
+  - quyenQuanTri : String
+  --
+  + capNhatThucDon(mon: MonAn) : boolean
+  + quanLyBanVaQR(ban: BanAn) : MaQR
+  + xemBaoCao(tuNgay: DateTime, denNgay: DateTime) : BaoCaoThongKe
+  + xemVaXuLyPhanHoi(maDG: String, ghiChu: String) : void
+}
+
+class NhaBep {
+  - maNhaBep : String
+  - khuVucBep : String
+  --
+  + xemDanhSachDonHang() : List<DonHang>
+  + capNhatTrangThaiDon(maDon: String, trangThaiMoi: EnumTrangThaiDon) : boolean
+  + huyMonHoacDon(maDon: String, maChiTiet: String, lyDo: String) : boolean
+  + xacNhanHoTro(maYeuCau: String) : boolean
+}
+
+class KhachHang {
+  - maPhienKhach : String
+  - maBanHienTai : String
+  - thoiGianTruyCap : DateTime
+  - loaiTruyCap : EnumLoaiTruyCap
+  --
+  + ganBanTuQR(maBan: String) : void
+  + layDanhSachDonTrongPhien() : List<DonHang>
+  + guiYeuCauHoTro(noiDung: String) : YeuCauHoTro
+}
+
+' ===== NHÓM BÀN ĂN & MÃ QR =====
+class BanAn {
+  - maBan : String
+  - soBan : int
+  - sucChua : int
+  - viTri : String
+  - trangThaiBan : EnumTrangThaiBan
+  --
+  + capNhatTrangThai(trangThai: EnumTrangThaiBan) : void
+  + kiemTraKhaDung() : boolean
+  + layThongTinQR() : MaQR
+}
+
+class MaQR {
+  - maQR : String
+  - maBan : String
+  - duongDanDich : String
+  - duLieuAnhQR : String
+  - thietKeMau : String
+  - ngayCapNhat : DateTime
+  - trangThaiQR : EnumTrangThaiQR
+  --
+  + sinhAnhQR(urlDich: String, thietKe: String) : String
+  + giaiMaLayMaBan() : String
+  + capNhatThietKe(thietKeMoi: String) : void
+}
+
+' ===== NHÓM THỰC ĐƠN & MÓN ĂN =====
+class DanhMucMon {
+  - maDanhMuc : String
+  - tenDanhMuc : String
+  - moTa : String
+  - thuTuHienThi : int
+  --
+  + layDanhSachMonThuocDanhMuc() : List<MonAn>
+  + capNhatTen(tenMoi: String) : void
+}
+
+class MonAn {
+  - maMon : String
+  - maDanhMuc : String
+  - tenMon : String
+  - giaTien : double
+  - hinhAnhURL : String
+  - moTaNgan : String
+  - nguyenLieu : String
+  - xuatXuLichSu : String
+  - diemDanhGiaTB : float
+  - soLuotDatTrongThang : int
+  - trangThaiMon : EnumTrangThaiMon
+  --
+  + layChiTietMon() : MonAn
+  + tangLuotDatThang(soLuong: int) : void
+  + capNhatDiemDanhGia(diemMoi: float) : void
+  + doiTrangThai(trangThaiMoi: EnumTrangThaiMon) : void
+}
+
+' ===== NHÓM GIỎ HÀNG, ĐƠN HÀNG & THANH TOÁN =====
+class GioHang {
+  - maGioHang : String
+  - maPhienKhach : String
+  - maBan : String
+  - danhSachMonChon : List<ChiTietGioHang>
+  - tongTienTamTinh : double
+  --
+  + themMon(mon: MonAn, soLuong: int, ghiChu: String) : void
+  + capNhatSoLuong(maMon: String, soLuongMoi: int) : void
+  + xoaMon(maMon: String) : void
+  + tinhTongTien() : double
+  + xoaSachGio() : void
+}
+
+class ChiTietGioHang {
+  - maChiTietGio : String
+  - maMon : String
+  - soLuong : int
+  - yeuCauCuThe : String
+  - donGiaLucChon : double
+  --
+  + tinhThanhTien() : double
+  + capNhatGhiChu(ghiChuMoi: String) : void
+}
+
+class DonHang {
+  - maDonHang : String
+  - maBan : String
+  - maPhienKhach : String
+  - thoiGianTao : DateTime
+  - tongTien : double
+  - trangThaiDon : EnumTrangThaiDon
+  - lyDoHuy : String
+  --
+  + taoTuGioHang(gio: GioHang) : DonHang
+  + tinhTongTien() : double
+  + chuyenTrangThai(trangThaiMoi: EnumTrangThaiDon) : boolean
+  + huyDon(lyDo: String) : boolean
+  + guiThongBaoBep() : void
+}
+
+class ChiTietDonHang {
+  - maChiTietDon : String
+  - maDonHang : String
+  - maMon : String
+  - soLuong : int
+  - donGia : double
+  - yeuCauCuThe : String
+  - trangThaiMonTrongDon : EnumTrangThaiChiTiet
+  --
+  + tinhThanhTien() : double
+  + huyMonTrongDon(lyDo: String) : void
+}
+
+class ThanhToanQR {
+  - maThanhToan : String
+  - maDonHang : String
+  - maGiaoDichSePay : String
+  - soTienCanTra : double
+  - chuoiQRThanhToan : String
+  - thoiGianTao : DateTime
+  - thoiGianXacNhan : DateTime
+  - trangThaiThanhToan : EnumTrangThaiTT
+  --
+  + taoMaQRThanhToan(maDon: String, soTien: double) : String
+  + xacNhanThanhToanThanhCong(maGDSePay: String, soTienNhan: double) : boolean
+  + danhDauHoanTien(soTienHoan: double) : void
+}
+
+' ===== NHÓM PHẢN HỒI, HỖ TRỢ & BÁO CÁO =====
+class DanhGiaPhanHoi {
+  - maDanhGia : String
+  - maMon : String
+  - maDonHang : String
+  - maPhienKhach : String
+  - soSao : int
+  - noiDungPhanHoi : String
+  - thoiGianGui : DateTime
+  - trangThaiXuLy : EnumTrangThaiDG
+  --
+  + guiDanhGia(soSao: int, noiDung: String) : boolean
+  + danhDauDaXuLy() : void
+}
+
+class YeuCauHoTro {
+  - maYeuCau : String
+  - maBan : String
+  - maPhienKhach : String
+  - lyDoHoTro : String
+  - thoiGianGui : DateTime
+  - trangThaiXuLy : EnumTrangThaiHT
+  --
+  + taoYeuCau(maBan: String, lyDo: String) : YeuCauHoTro
+  + capNhatTrangThai(trangThaiMoi: EnumTrangThaiHT) : void
+}
+
+class BaoCaoThongKe {
+  - maBaoCao : String
+  - tuNgay : DateTime
+  - denNgay : DateTime
+  - tongDoanhThu : double
+  - danhSachMonBanChay : List<MonAn>
+  - danhSachMonBiPhanAnh : List<MonAn>
+  - tongSoDonHoanThanh : int
+  --
+  + tongHopDoanhThu(tuNgay: DateTime, denNgay: DateTime) : double
+  + thongKeMonPhoBien(topN: int) : List<MonAn>
+  + thongKeMonBiPhanAnh() : List<MonAn>
+}
+
+' ===== QUAN HỆ UML =====
+NguoiDung <|-- QuanLy
+NguoiDung <|-- NhaBep
+
+BanAn "1" *-- "1" MaQR
+DanhMucMon "1" o-- "0..*" MonAn
+GioHang "1" *-- "0..*" ChiTietGioHang
+DonHang "1" *-- "1..*" ChiTietDonHang
+
+KhachHang "1" -- "0..1" GioHang
+KhachHang "1" -- "0..*" DonHang
+BanAn "1" -- "0..*" DonHang
+DonHang "1" -- "0..1" ThanhToanQR
+
+MonAn "1" -- "0..*" ChiTietGioHang
+MonAn "1" -- "0..*" ChiTietDonHang
+MonAn "1" -- "0..*" DanhGiaPhanHoi
+DonHang "1" -- "0..*" DanhGiaPhanHoi
+KhachHang "1" -- "0..*" DanhGiaPhanHoi
+
+BanAn "1" -- "0..*" YeuCauHoTro
+KhachHang "1" -- "0..*" YeuCauHoTro
+NhaBep "1" -- "0..*" DonHang
+NhaBep "1" -- "0..*" YeuCauHoTro
+
+QuanLy "1" -- "0..*" MonAn
+QuanLy "1" -- "0..*" BanAn
+QuanLy "1" -- "0..*" DanhGiaPhanHoi
+
+QuanLy ..> BaoCaoThongKe
+BaoCaoThongKe ..> DonHang
+BaoCaoThongKe ..> MonAn
+BaoCaoThongKe ..> DanhGiaPhanHoi
+@enduml

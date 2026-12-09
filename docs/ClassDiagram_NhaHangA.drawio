@@ -1,0 +1,317 @@
+<mxfile host="app.diagrams.net" modified="2026-12-09T06:20:00.000Z" agent="Antigravity" version="24.7.17" type="device">
+  <diagram id="cd-nhahanga" name="Class Diagram - Nha Hang A">
+    <mxGraphModel dx="2600" dy="1500" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2450" pageHeight="1320" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+
+        <!-- 1. NguoiDung (Abstract) -->
+        <mxCell id="c_nguoidung" value="&lt;i&gt;&amp;lt;&amp;lt;abstract&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;NguoiDung&lt;/b&gt;&lt;/i&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=36;fillColor=#dae8fc;strokeColor=#6c8ebf;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="880" y="30" width="310" height="206" as="geometry" />
+        </mxCell>
+        <mxCell id="c_nguoidung_a" value="# maNguoiDung : String&#xa;# hoTen : String&#xa;# tenDangNhap : String&#xa;# matKhauMaHoa : String&#xa;# vaiTro : EnumVaiTro&#xa;# trangThaiHoatDong : boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_nguoidung">
+          <mxGeometry y="36" width="310" height="96" as="geometry" />
+        </mxCell>
+        <mxCell id="c_nguoidung_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#6c8ebf;" vertex="1" parent="c_nguoidung">
+          <mxGeometry y="132" width="310" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_nguoidung_m" value="+ dangNhap(tenDN: String, matKhau: String) : boolean&#xa;+ dangXuat() : void&#xa;+ doiMatKhau(mkCu: String, mkMoi: String) : boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_nguoidung">
+          <mxGeometry y="140" width="310" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- 2. BaoCaoThongKe -->
+        <mxCell id="c_baocao" value="&lt;b&gt;BaoCaoThongKe&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#fff2cc;strokeColor=#d6b656;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="280" width="330" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="c_baocao_a" value="- maBaoCao : String&#xa;- tuNgay : DateTime&#xa;- denNgay : DateTime&#xa;- tongDoanhThu : double&#xa;- danhSachMonBanChay : List&lt;MonAn&gt;&#xa;- danhSachMonBiPhanAnh : List&lt;MonAn&gt;&#xa;- tongSoDonHoanThanh : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_baocao">
+          <mxGeometry y="26" width="330" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="c_baocao_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#d6b656;" vertex="1" parent="c_baocao">
+          <mxGeometry y="140" width="330" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_baocao_m" value="+ tongHopDoanhThu(tuNgay: DateTime, denNgay: DateTime) : double&#xa;+ thongKeMonPhoBien(topN: int) : List&lt;MonAn&gt;&#xa;+ thongKeMonBiPhanAnh() : List&lt;MonAn&gt;" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_baocao">
+          <mxGeometry y="148" width="330" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- 3. QuanLy -->
+        <mxCell id="c_quanly" value="&lt;b&gt;QuanLy&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="440" y="280" width="340" height="164" as="geometry" />
+        </mxCell>
+        <mxCell id="c_quanly_a" value="- maQuanLy : String&#xa;- quyenQuanTri : String" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_quanly">
+          <mxGeometry y="26" width="340" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="c_quanly_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#6c8ebf;" vertex="1" parent="c_quanly">
+          <mxGeometry y="70" width="340" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_quanly_m" value="+ capNhatThucDon(mon: MonAn) : boolean&#xa;+ quanLyBanVaQR(ban: BanAn) : MaQR&#xa;+ xemBaoCao(tuNgay: DateTime, denNgay: DateTime) : BaoCaoThongKe&#xa;+ xemVaXuLyPhanHoi(maDG: String, ghiChu: String) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_quanly">
+          <mxGeometry y="78" width="340" height="86" as="geometry" />
+        </mxCell>
+
+        <!-- 4. NhaBep -->
+        <mxCell id="c_nhabep" value="&lt;b&gt;NhaBep&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1250" y="280" width="360" height="170" as="geometry" />
+        </mxCell>
+        <mxCell id="c_nhabep_a" value="- maNhaBep : String&#xa;- khuVucBep : String" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_nhabep">
+          <mxGeometry y="26" width="360" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="c_nhabep_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#6c8ebf;" vertex="1" parent="c_nhabep">
+          <mxGeometry y="70" width="360" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_nhabep_m" value="+ xemDanhSachDonHang() : List&lt;DonHang&gt;&#xa;+ capNhatTrangThaiDon(maDon: String, trangThaiMoi: EnumTrangThaiDon) : boolean&#xa;+ huyMonHoacDon(maDon: String, maChiTiet: String, lyDo: String) : boolean&#xa;+ xacNhanHoTro(maYeuCau: String) : boolean" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_nhabep">
+          <mxGeometry y="78" width="360" height="92" as="geometry" />
+        </mxCell>
+
+        <!-- 5. BanAn -->
+        <mxCell id="c_banan" value="&lt;b&gt;BanAn&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#d5e8d4;strokeColor=#82b366;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1690" y="280" width="300" height="186" as="geometry" />
+        </mxCell>
+        <mxCell id="c_banan_a" value="- maBan : String&#xa;- soBan : int&#xa;- sucChua : int&#xa;- viTri : String&#xa;- trangThaiBan : EnumTrangThaiBan" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_banan">
+          <mxGeometry y="26" width="300" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c_banan_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#82b366;" vertex="1" parent="c_banan">
+          <mxGeometry y="112" width="300" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_banan_m" value="+ capNhatTrangThai(trangThai: EnumTrangThaiBan) : void&#xa;+ kiemTraKhaDung() : boolean&#xa;+ layThongTinQR() : MaQR" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_banan">
+          <mxGeometry y="120" width="300" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- 6. MaQR -->
+        <mxCell id="c_maqr" value="&lt;b&gt;MaQR&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#d5e8d4;strokeColor=#82b366;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="2070" y="280" width="310" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="c_maqr_a" value="- maQR : String&#xa;- maBan : String&#xa;- duongDanDich : String&#xa;- duLieuAnhQR : String&#xa;- thietKeMau : String&#xa;- ngayCapNhat : DateTime&#xa;- trangThaiQR : EnumTrangThaiQR" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_maqr">
+          <mxGeometry y="26" width="310" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="c_maqr_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#82b366;" vertex="1" parent="c_maqr">
+          <mxGeometry y="140" width="310" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_maqr_m" value="+ sinhAnhQR(urlDich: String, thietKe: String) : String&#xa;+ giaiMaLayMaBan() : String&#xa;+ capNhatThietKe(thietKeMoi: String) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_maqr">
+          <mxGeometry y="148" width="310" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- 7. DanhMucMon -->
+        <mxCell id="c_danhmuc" value="&lt;b&gt;DanhMucMon&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#e1d5e7;strokeColor=#9673a6;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="610" width="300" height="156" as="geometry" />
+        </mxCell>
+        <mxCell id="c_danhmuc_a" value="- maDanhMuc : String&#xa;- tenDanhMuc : String&#xa;- moTa : String&#xa;- thuTuHienThi : int" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_danhmuc">
+          <mxGeometry y="26" width="300" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="c_danhmuc_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#9673a6;" vertex="1" parent="c_danhmuc">
+          <mxGeometry y="98" width="300" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_danhmuc_m" value="+ layDanhSachMonThuocDanhMuc() : List&lt;MonAn&gt;&#xa;+ capNhatTen(tenMoi: String) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_danhmuc">
+          <mxGeometry y="106" width="300" height="50" as="geometry" />
+        </mxCell>
+
+        <!-- 8. MonAn -->
+        <mxCell id="c_monan" value="&lt;b&gt;MonAn&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#e1d5e7;strokeColor=#9673a6;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="430" y="540" width="330" height="296" as="geometry" />
+        </mxCell>
+        <mxCell id="c_monan_a" value="- maMon : String&#xa;- maDanhMuc : String&#xa;- tenMon : String&#xa;- giaTien : double&#xa;- hinhAnhURL : String&#xa;- moTaNgan : String&#xa;- nguyenLieu : String&#xa;- xuatXuLichSu : String&#xa;- diemDanhGiaTB : float&#xa;- soLuotDatTrongThang : int&#xa;- trangThaiMon : EnumTrangThaiMon" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_monan">
+          <mxGeometry y="26" width="330" height="176" as="geometry" />
+        </mxCell>
+        <mxCell id="c_monan_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#9673a6;" vertex="1" parent="c_monan">
+          <mxGeometry y="202" width="330" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_monan_m" value="+ layChiTietMon() : MonAn&#xa;+ tangLuotDatThang(soLuong: int) : void&#xa;+ capNhatDiemDanhGia(diemMoi: float) : void&#xa;+ doiTrangThai(trangThaiMoi: EnumTrangThaiMon) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_monan">
+          <mxGeometry y="210" width="330" height="86" as="geometry" />
+        </mxCell>
+
+        <!-- 9. DonHang -->
+        <mxCell id="c_donhang" value="&lt;b&gt;DonHang&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#f8cecc;strokeColor=#b85450;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="860" y="560" width="340" height="248" as="geometry" />
+        </mxCell>
+        <mxCell id="c_donhang_a" value="- maDonHang : String&#xa;- maBan : String&#xa;- maPhienKhach : String&#xa;- thoiGianTao : DateTime&#xa;- tongTien : double&#xa;- trangThaiDon : EnumTrangThaiDon&#xa;- lyDoHuy : String" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_donhang">
+          <mxGeometry y="26" width="340" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="c_donhang_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#b85450;" vertex="1" parent="c_donhang">
+          <mxGeometry y="140" width="340" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_donhang_m" value="+ taoTuGioHang(gio: GioHang) : DonHang&#xa;+ tinhTongTien() : double&#xa;+ chuyenTrangThai(trangThaiMoi: EnumTrangThaiDon) : boolean&#xa;+ huyDon(lyDo: String) : boolean&#xa;+ guiThongBaoBep() : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_donhang">
+          <mxGeometry y="148" width="340" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- 10. KhachHang -->
+        <mxCell id="c_khachhang" value="&lt;b&gt;KhachHang&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#dae8fc;strokeColor=#6c8ebf;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1690" y="570" width="300" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="c_khachhang_a" value="- maPhienKhach : String&#xa;- maBanHienTai : String&#xa;- thoiGianTruyCap : DateTime&#xa;- loaiTruyCap : EnumLoaiTruyCap" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_khachhang">
+          <mxGeometry y="26" width="300" height="72" as="geometry" />
+        </mxCell>
+        <mxCell id="c_khachhang_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#6c8ebf;" vertex="1" parent="c_khachhang">
+          <mxGeometry y="98" width="300" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_khachhang_m" value="+ ganBanTuQR(maBan: String) : void&#xa;+ layDanhSachDonTrongPhien() : List&lt;DonHang&gt;&#xa;+ guiYeuCauHoTro(noiDung: String) : YeuCauHoTro" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_khachhang">
+          <mxGeometry y="106" width="300" height="66" as="geometry" />
+        </mxCell>
+
+        <!-- 11. YeuCauHoTro -->
+        <mxCell id="c_hotro" value="&lt;b&gt;YeuCauHoTro&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#fff2cc;strokeColor=#d6b656;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="2070" y="570" width="310" height="186" as="geometry" />
+        </mxCell>
+        <mxCell id="c_hotro_a" value="- maYeuCau : String&#xa;- maBan : String&#xa;- maPhienKhach : String&#xa;- lyDoHoTro : String&#xa;- thoiGianGui : DateTime&#xa;- trangThaiXuLy : EnumTrangThaiHT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_hotro">
+          <mxGeometry y="26" width="310" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="c_hotro_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#d6b656;" vertex="1" parent="c_hotro">
+          <mxGeometry y="126" width="310" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_hotro_m" value="+ taoYeuCau(maBan: String, lyDo: String) : YeuCauHoTro&#xa;+ capNhatTrangThai(trangThaiMoi: EnumTrangThaiHT) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_hotro">
+          <mxGeometry y="134" width="310" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- 12. DanhGiaPhanHoi -->
+        <mxCell id="c_danhgia" value="&lt;b&gt;DanhGiaPhanHoi&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#fff2cc;strokeColor=#d6b656;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="960" width="320" height="214" as="geometry" />
+        </mxCell>
+        <mxCell id="c_danhgia_a" value="- maDanhGia : String&#xa;- maMon : String&#xa;- maDonHang : String&#xa;- maPhienKhach : String&#xa;- soSao : int&#xa;- noiDungPhanHoi : String&#xa;- thoiGianGui : DateTime&#xa;- trangThaiXuLy : EnumTrangThaiDG" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_danhgia">
+          <mxGeometry y="26" width="320" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="c_danhgia_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#d6b656;" vertex="1" parent="c_danhgia">
+          <mxGeometry y="154" width="320" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_danhgia_m" value="+ guiDanhGia(soSao: int, noiDung: String) : boolean&#xa;+ danhDauDaXuLy() : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_danhgia">
+          <mxGeometry y="162" width="320" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- 13. ChiTietDonHang -->
+        <mxCell id="c_ctdon" value="&lt;b&gt;ChiTietDonHang&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#f8cecc;strokeColor=#b85450;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="440" y="960" width="320" height="200" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ctdon_a" value="- maChiTietDon : String&#xa;- maDonHang : String&#xa;- maMon : String&#xa;- soLuong : int&#xa;- donGia : double&#xa;- yeuCauCuThe : String&#xa;- trangThaiMonTrongDon : EnumTrangThaiChiTiet" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_ctdon">
+          <mxGeometry y="26" width="320" height="114" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ctdon_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#b85450;" vertex="1" parent="c_ctdon">
+          <mxGeometry y="140" width="320" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ctdon_m" value="+ tinhThanhTien() : double&#xa;+ huyMonTrongDon(lyDo: String) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_ctdon">
+          <mxGeometry y="148" width="320" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- 14. ThanhToanQR -->
+        <mxCell id="c_thanhtoan" value="&lt;b&gt;ThanhToanQR&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#f8cecc;strokeColor=#b85450;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="840" y="960" width="380" height="232" as="geometry" />
+        </mxCell>
+        <mxCell id="c_thanhtoan_a" value="- maThanhToan : String&#xa;- maDonHang : String&#xa;- maGiaoDichSePay : String&#xa;- soTienCanTra : double&#xa;- chuoiQRThanhToan : String&#xa;- thoiGianTao : DateTime&#xa;- thoiGianXacNhan : DateTime&#xa;- trangThaiThanhToan : EnumTrangThaiTT" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_thanhtoan">
+          <mxGeometry y="26" width="380" height="128" as="geometry" />
+        </mxCell>
+        <mxCell id="c_thanhtoan_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#b85450;" vertex="1" parent="c_thanhtoan">
+          <mxGeometry y="154" width="380" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_thanhtoan_m" value="+ taoMaQRThanhToan(maDon: String, soTien: double) : String&#xa;+ xacNhanThanhToanThanhCong(maGDSePay: String, soTienNhan: double) : boolean&#xa;+ danhDauHoanTien(soTienHoan: double) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_thanhtoan">
+          <mxGeometry y="162" width="380" height="70" as="geometry" />
+        </mxCell>
+
+        <!-- 15. ChiTietGioHang -->
+        <mxCell id="c_ctgio" value="&lt;b&gt;ChiTietGioHang&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#f8cecc;strokeColor=#b85450;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1300" y="960" width="300" height="172" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ctgio_a" value="- maChiTietGio : String&#xa;- maMon : String&#xa;- soLuong : int&#xa;- yeuCauCuThe : String&#xa;- donGiaLucChon : double" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_ctgio">
+          <mxGeometry y="26" width="300" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ctgio_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#b85450;" vertex="1" parent="c_ctgio">
+          <mxGeometry y="112" width="300" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_ctgio_m" value="+ tinhThanhTien() : double&#xa;+ capNhatGhiChu(ghiChuMoi: String) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_ctgio">
+          <mxGeometry y="120" width="300" height="52" as="geometry" />
+        </mxCell>
+
+        <!-- 16. GioHang -->
+        <mxCell id="c_giohang" value="&lt;b&gt;GioHang&lt;/b&gt;" style="swimlane;fontStyle=0;childLayout=stackLayout;horizontal=1;startSize=26;fillColor=#f8cecc;strokeColor=#b85450;horizontalStack=0;resizeParent=1;resizeParentMax=0;resizeLast=0;collapsible=1;marginBottom=0;html=1;fontFamily=Times New Roman;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1690" y="960" width="320" height="220" as="geometry" />
+        </mxCell>
+        <mxCell id="c_giohang_a" value="- maGioHang : String&#xa;- maPhienKhach : String&#xa;- maBan : String&#xa;- danhSachMonChon : List&lt;ChiTietGioHang&gt;&#xa;- tongTienTamTinh : double" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_giohang">
+          <mxGeometry y="26" width="320" height="86" as="geometry" />
+        </mxCell>
+        <mxCell id="c_giohang_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#b85450;" vertex="1" parent="c_giohang">
+          <mxGeometry y="112" width="320" height="8" as="geometry" />
+        </mxCell>
+        <mxCell id="c_giohang_m" value="+ themMon(mon: MonAn, soLuong: int, ghiChu: String) : void&#xa;+ capNhatSoLuong(maMon: String, soLuongMoi: int) : void&#xa;+ xoaMon(maMon: String) : void&#xa;+ tinhTongTien() : double&#xa;+ xoaSachGio() : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_giohang">
+          <mxGeometry y="120" width="320" height="100" as="geometry" />
+        </mxCell>
+
+        <!-- ===== QUAN HỆ UML ===== -->
+        <!-- Generalization -->
+        <mxCell id="e_ql_nd" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=12;html=1;strokeColor=#333333;" edge="1" parent="1" source="c_quanly" target="c_nguoidung">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_nb_nd" style="edgeStyle=orthogonalEdgeStyle;endArrow=block;endFill=0;endSize=12;html=1;strokeColor=#333333;" edge="1" parent="1" source="c_nhabep" target="c_nguoidung">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Composition -->
+        <mxCell id="e_ban_qr" value="1 : 1" style="edgeStyle=orthogonalEdgeStyle;startArrow=diamondThin;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_banan" target="c_maqr">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_gio_ctgio" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;startArrow=diamondThin;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_giohang" target="c_ctgio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_don_ctdon" value="1 : 1..*" style="edgeStyle=orthogonalEdgeStyle;startArrow=diamondThin;startFill=1;startSize=12;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_donhang" target="c_ctdon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Aggregation -->
+        <mxCell id="e_dm_mon" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;startArrow=diamondThin;startFill=0;startSize=12;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_danhmuc" target="c_monan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Associations -->
+        <mxCell id="e_kh_gio" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_khachhang" target="c_giohang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kh_don" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_khachhang" target="c_donhang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ban_don" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_banan" target="c_donhang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_don_tt" value="1 : 0..1" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_donhang" target="c_thanhtoan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mon_ctdon" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_monan" target="c_ctdon">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mon_ctgio" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_monan" target="c_ctgio">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_mon_dg" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_monan" target="c_danhgia">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_don_dg" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_donhang" target="c_danhgia">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ban_ht" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_banan" target="c_hotro">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kh_ht" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_khachhang" target="c_hotro">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_nb_don" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_nhabep" target="c_donhang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_nb_ht" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_nhabep" target="c_hotro">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ql_mon" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_quanly" target="c_monan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ql_dg" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_quanly" target="c_danhgia">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+
+        <!-- Dependencies -->
+        <mxCell id="e_ql_bc" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=10;html=1;strokeColor=#666666;" edge="1" parent="1" source="c_quanly" target="c_baocao">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bc_mon" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=10;html=1;strokeColor=#666666;" edge="1" parent="1" source="c_baocao" target="c_monan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bc_don" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=10;html=1;strokeColor=#666666;" edge="1" parent="1" source="c_baocao" target="c_donhang">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_bc_dg" style="edgeStyle=orthogonalEdgeStyle;dashed=1;endArrow=open;endSize=10;html=1;strokeColor=#666666;" edge="1" parent="1" source="c_baocao" target="c_danhgia">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
