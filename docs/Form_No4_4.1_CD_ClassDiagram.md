@@ -22,7 +22,7 @@
 - Xác định và rà soát danh sách lớp thực thể ứng viên (`Candidate Classes`) và lớp thực thể chính thức (`Entity Classes`).
 - Đặc tả chi tiết thuộc tính, phương thức và kiểu dữ liệu của các lớp thực thể theo chuẩn UML.
 - Lập bảng tổng hợp mối quan hệ UML và xây dựng Biểu đồ lớp tổng thể (`Class Diagram`).
-- *(Phần `4.2 SD – Sequence Diagram` sẽ được bổ sung tiếp vào cùng bộ `Form No.4/CD` ở Bước 2).*
+- Xây dựng trọn bộ 12 Biểu đồ tuần tự (`Sequence Diagram`) chuẩn UML cho `UC01–UC12` (mục `4.2 SD`).
 
 **Nhận xét thực hiện:**
 
@@ -252,6 +252,7 @@ Quy ước mức độ truy cập (Visibility) chuẩn UML: `-` (Private), `#` (
   - `- trangThaiMonTrongDon : EnumTrangThaiChiTiet` — Giá trị: `CHO_XU_LY`, `DANG_CHUAN_BI`, `HOAN_THANH`, `DA_HUY`.
 - **Phương thức:**
   - `+ tinhThanhTien() : double` — Trả về `soLuong * donGia` (trả về `0` nếu `DA_HUY`).
+  - `+ capNhatTrangThai(trangThaiMoi: EnumTrangThaiChiTiet) : void` — Cập nhật tiến độ chế biến của từng món trong đơn (`UC06`).
   - `+ huyMonTrongDon(lyDo: String) : void` — Đánh dấu hủy món khi hết nguyên liệu (`UC12`).
 
 **13. Lớp `ThanhToanQR`**
@@ -499,6 +500,7 @@ classDiagram
         -yeuCauCuThe : String
         -trangThaiMonTrongDon : EnumTrangThaiChiTiet
         +tinhThanhTien() double
+        +capNhatTrangThai(trangThaiMoi) void
         +huyMonTrongDon(lyDo) void
     }
 

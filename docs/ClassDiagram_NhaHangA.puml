@@ -167,6 +167,7 @@ class ChiTietDonHang {
   - trangThaiMonTrongDon : EnumTrangThaiChiTiet
   --
   + tinhThanhTien() : double
+  + capNhatTrangThai(trangThaiMoi: EnumTrangThaiChiTiet) : void
   + huyMonTrongDon(lyDo: String) : void
 }
 

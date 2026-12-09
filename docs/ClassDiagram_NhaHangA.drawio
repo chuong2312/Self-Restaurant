@@ -183,8 +183,8 @@
         <mxCell id="c_ctdon_s" value="" style="line;strokeWidth=1;fillColor=none;align=left;verticalAlign=middle;spacingTop=-1;spacingLeft=3;spacingRight=3;rotatable=0;labelPosition=right;points=[];portConstraint=eastwest;strokeColor=#b85450;" vertex="1" parent="c_ctdon">
           <mxGeometry y="140" width="320" height="8" as="geometry" />
         </mxCell>
-        <mxCell id="c_ctdon_m" value="+ tinhThanhTien() : double&#xa;+ huyMonTrongDon(lyDo: String) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_ctdon">
-          <mxGeometry y="148" width="320" height="52" as="geometry" />
+        <mxCell id="c_ctdon_m" value="+ tinhThanhTien() : double&#xa;+ capNhatTrangThai(trangThaiMoi: EnumTrangThaiChiTiet) : void&#xa;+ huyMonTrongDon(lyDo: String) : void" style="text;strokeColor=none;fillColor=#ffffff;align=left;verticalAlign=top;spacingLeft=6;spacingRight=4;overflow=hidden;rotatable=0;points=[[0,0.5],[1,0.5]];portConstraint=eastwest;fontFamily=Times New Roman;fontSize=11;" vertex="1" parent="c_ctdon">
+          <mxGeometry y="148" width="320" height="62" as="geometry" />
         </mxCell>
 
         <!-- 14. ThanhToanQR -->
@@ -292,6 +292,12 @@
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e_ql_mon" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_quanly" target="c_monan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_ql_ban" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_quanly" target="c_banan">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e_kh_dg" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_khachhang" target="c_danhgia">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e_ql_dg" value="1 : 0..*" style="edgeStyle=orthogonalEdgeStyle;endArrow=none;html=1;strokeColor=#333333;fontFamily=Times New Roman;fontSize=11;" edge="1" parent="1" source="c_quanly" target="c_danhgia">

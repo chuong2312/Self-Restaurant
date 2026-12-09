@@ -1,0 +1,623 @@
+' ============================================================
+' TRỌN BỘ 12 BIỂU ĐỒ TUẦN TỰ (SEQUENCE DIAGRAM) – UC01 ĐẾN UC12
+' Hệ thống Website Giới thiệu và Gọi món QR – Nhà hàng A
+' Mô hình chuẩn UML: Actor -> Boundary -> Control -> Entity
+' ============================================================
+
+@startuml UC01_QuetMaQR
+title UC01 – Quét mã QR chuyển tới website chính
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Khách hàng" as KH
+boundary ":GiaoDienQuetQR" as UI
+control ":DieuKhienTruyCapQR" as CTRL
+entity ":MaQR" as QR
+entity ":BanAn" as BAN
+entity ":KhachHang" as ENT_KH
+
+KH -> UI : quetMaQRTaiBan(chuoiQR)
+activate UI
+UI -> CTRL : xuLyQuetQR(chuoiQR)
+activate CTRL
+CTRL -> QR : giaiMaLayMaBan()
+activate QR
+QR --> CTRL : maBan, trangThaiQR
+deactivate QR
+
+alt trangThaiQR == HOAT_DONG
+  CTRL -> BAN : kiemTraKhaDung()
+  activate BAN
+  BAN --> CTRL : hopLe
+  deactivate BAN
+  alt hopLe == true
+    CTRL -> BAN : capNhatTrangThai(DANG_PHUC_VU)
+    CTRL -> CTRL : khoiTaoPhienKhach(maBan)
+    CTRL -> ENT_KH : ganBanTuQR(maBan)
+    activate ENT_KH
+    ENT_KH --> CTRL : phienKhachHang
+    deactivate ENT_KH
+    CTRL --> UI : thongTinBan, phienKhachHang
+    UI --> KH : hienThiTrangChuVaThucDon(soBan)
+  else Bàn đang BAO_TRI
+    CTRL --> UI : baoLoi("Bàn tạm ngừng phục vụ")
+    UI --> KH : hienThiThongBaoLoi()
+  end
+else Mã QR không hợp lệ / VO_HIEU_HOA
+  CTRL --> UI : baoLoi("Mã QR không hợp lệ")
+  UI --> KH : hienThiThongBaoLoi()
+end
+deactivate CTRL
+deactivate UI
+@enduml
+
+@startuml UC02_XemThongTinMonAn
+title UC02 – Xem thông tin món ăn
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Khách hàng" as KH
+boundary ":GiaoDienThucDon" as UI
+control ":DieuKhienThucDon" as CTRL
+entity ":DanhMucMon" as DM
+entity ":MonAn" as MON
+
+KH -> UI : chonBoLoc(maDM, giaMin, giaMax)
+activate UI
+UI -> CTRL : locMonAn(maDM, giaMin, giaMax)
+activate CTRL
+CTRL -> DM : layDanhSachMonThuocDanhMuc()
+activate DM
+DM --> CTRL : danhSachMonDangBan
+deactivate DM
+CTRL --> UI : ketQuaLocMon
+deactivate CTRL
+UI --> KH : hienThiDanhSachMon()
+
+KH -> UI : chonXemChiTietMon(maMon)
+UI -> CTRL : layChiTietMonAn(maMon)
+activate CTRL
+CTRL -> MON : layChiTietMon()
+activate MON
+MON --> CTRL : thongTinChiTietMon
+deactivate MON
+alt Món khả dụng (chưa NGUNG_BAN)
+  CTRL --> UI : thongTinChiTietMon
+  UI --> KH : hienThiChiTietMon()
+else Món không khả dụng
+  CTRL --> UI : baoLoi("Món ăn không khả dụng")
+  UI --> KH : hienThiThongBaoLoi()
+end
+deactivate CTRL
+deactivate UI
+@enduml
+
+@startuml UC03_TaoGioHangVaGoiMon
+title UC03 – Tạo giỏ hàng order và gọi món
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Khách hàng" as KH
+boundary ":GiaoDienGioHang" as UI
+control ":DieuKhienGioHangVaDonHang" as CTRL
+entity ":MonAn" as MON
+entity ":GioHang" as GIO
+entity ":ChiTietGioHang" as CTGIO
+entity ":DonHang" as DON
+entity ":ChiTietDonHang" as CTDON
+
+loop Chọn nhiều món vào giỏ
+  KH -> UI : chonThemMon(maMon, soLuong, ghiChu)
+  activate UI
+  UI -> CTRL : themVaoGio(maPhien, maMon, soLuong, ghiChu)
+  activate CTRL
+  CTRL -> MON : layChiTietMon()
+  activate MON
+  MON --> CTRL : monAn
+  deactivate MON
+  alt monAn.trangThaiMon == CON_MON
+    CTRL -> GIO : themMon(monAn, soLuong, ghiChu)
+    activate GIO
+    GIO -> CTGIO : tinhThanhTien()
+    activate CTGIO
+    CTGIO --> GIO : thanhTien
+    deactivate CTGIO
+    GIO -> GIO : tinhTongTien()
+    GIO --> CTRL : gioHangCapNhat
+    deactivate GIO
+    CTRL --> UI : gioHangCapNhat
+    UI --> KH : capNhatHienThiGioHang()
+  else Món TAM_HET hoặc NGUNG_BAN
+    CTRL --> UI : baoLoi("Món hiện đã hết")
+    UI --> KH : hienThiCanhBaoHetMon()
+  end
+  deactivate CTRL
+end
+
+KH -> UI : nhanDatHang()
+UI -> CTRL : xacNhanTaoDon(maPhien)
+activate CTRL
+alt Giỏ hàng hợp lệ (>= 1 món CON_MON)
+  CTRL -> DON : taoTuGioHang(gioHang)
+  activate DON
+  DON -> CTDON : <<create>> ChiTietDonHang(maMon, soLuong, donGia, yeuCauCuThe)
+  DON -> DON : tinhTongTien()
+  DON -> DON : chuyenTrangThai(CHO_THANH_TOAN)
+  DON --> CTRL : donHangMoi
+  deactivate DON
+  CTRL -> GIO : xoaSachGio()
+  CTRL --> UI : donHangMoi
+  UI --> KH : chuyenManHinhThanhToanQR(UC11)
+else Giỏ hàng trống hoặc có món hết
+  CTRL --> UI : baoLoi("Vui lòng kiểm tra lại giỏ hàng")
+  UI --> KH : hienThiThongBaoLoi()
+end
+deactivate CTRL
+deactivate UI
+@enduml
+
+@startuml UC04_XemOrderVaTrangThai
+title UC04 – Xem thông tin về order và trạng thái của order
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Khách hàng" as KH
+actor "Nhà bếp" as BEP
+boundary ":GiaoDienTheoDoiDon" as UI_KH
+boundary ":GiaoDienBep" as UI_BEP
+control ":DieuKhienGioHangVaDonHang" as CTRL
+entity ":KhachHang" as ENT_KH
+entity ":NhaBep" as ENT_BEP
+entity ":DonHang" as DON
+entity ":ChiTietDonHang" as CTDON
+
+alt Luồng Khách hàng theo dõi đơn
+  KH -> UI_KH : moManHinhTheoDoiDon()
+  activate UI_KH
+  UI_KH -> CTRL : layTrangThaiDon(maDon)
+  activate CTRL
+  CTRL -> ENT_KH : layDanhSachDonTrongPhien()
+  activate ENT_KH
+  ENT_KH --> CTRL : danhSachDonTrongPhien
+  deactivate ENT_KH
+  CTRL -> DON : tinhTongTien()
+  activate DON
+  DON -> CTDON : tinhThanhTien()
+  activate CTDON
+  CTDON --> DON : thongTinChiTietMon
+  deactivate CTDON
+  DON --> CTRL : donHangVaTrangThai
+  deactivate DON
+  CTRL --> UI_KH : donHangVaTrangThai
+  deactivate CTRL
+  UI_KH --> KH : hienThiMonVaTrangThaiDon()
+  deactivate UI_KH
+else Luồng Nhà bếp xem đơn cần chế biến
+  BEP -> UI_BEP : moTabDanhSachDonBep()
+  activate UI_BEP
+  UI_BEP -> CTRL : layTrangThaiDon(tatCaDonDaThanhToan)
+  activate CTRL
+  CTRL -> ENT_BEP : xemDanhSachDonHang()
+  activate ENT_BEP
+  ENT_BEP --> CTRL : danhSachDon
+  deactivate ENT_BEP
+  CTRL --> UI_BEP : danhSachDon
+  deactivate CTRL
+  UI_BEP --> BEP : hienThiBangDonHangTheoBan()
+  deactivate UI_BEP
+end
+@enduml
+
+@startuml UC05_GoiNhanVienHoTro
+title UC05 – Gửi yêu cầu gọi nhân viên hỗ trợ
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Khách hàng" as KH
+actor "Nhà bếp / Nhân viên" as NV
+boundary ":GiaoDienHoTro" as UI_KH
+control ":DieuKhienHoTroVaPhanHoi" as CTRL
+entity ":KhachHang" as ENT_KH
+entity ":BanAn" as BAN
+entity ":YeuCauHoTro" as HT
+boundary ":GiaoDienNhanVien" as UI_NV
+entity ":NhaBep" as ENT_BEP
+
+KH -> UI_KH : nhanGoiNhanVienHoTro(lyDo)
+activate UI_KH
+UI_KH -> CTRL : guiThongBaoHoTro(maBan, maPhien, lyDo)
+activate CTRL
+CTRL -> ENT_KH : guiYeuCauHoTro(lyDo)
+activate ENT_KH
+ENT_KH --> CTRL : thongTinPhienKhach
+deactivate ENT_KH
+CTRL -> BAN : kiemTraKhaDung()
+activate BAN
+BAN --> CTRL : hopLe, soBan
+deactivate BAN
+alt Phiên gắn bàn hợp lệ
+  CTRL -> HT : taoYeuCau(maBan, lyDo)
+  activate HT
+  HT --> CTRL : yeuCauMoi (MOI_GUI)
+  deactivate HT
+  CTRL --> UI_KH : xacNhanDaGuiYeuCau()
+  UI_KH --> KH : hienThiThongBao("Nhân viên đang tới hỗ trợ")
+  CTRL -> UI_NV : hienThiThongBaoHoTro(soBan, lyDo)
+  activate UI_NV
+  NV -> UI_NV : nhanXacNhanTiepNhan(maYeuCau)
+  UI_NV -> CTRL : xacNhanTiepNhanHoTro(maYeuCau)
+  CTRL -> ENT_BEP : xacNhanHoTro(maYeuCau)
+  activate ENT_BEP
+  ENT_BEP -> HT : capNhatTrangThai(DA_TIEP_NHAN)
+  ENT_BEP --> CTRL : thanhCong
+  deactivate ENT_BEP
+  CTRL --> UI_NV : thanhCong
+  UI_NV --> NV : capNhatTrangThaiHoTro()
+  deactivate UI_NV
+else Chưa quét QR bàn hợp lệ
+  CTRL --> UI_KH : baoLoi("Vui lòng quét mã QR tại bàn")
+  UI_KH --> KH : hienThiThongBaoLoi()
+end
+deactivate CTRL
+deactivate UI_KH
+@enduml
+
+@startuml UC06_CapNhatTrangThaiOrder
+title UC06 – Cập nhật trạng thái của order
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Nhà bếp" as BEP
+boundary ":GiaoDienBep" as UI
+control ":DieuKhienGioHangVaDonHang" as CTRL
+entity ":NhaBep" as ENT_BEP
+entity ":DonHang" as DON
+entity ":ChiTietDonHang" as CTDON
+
+BEP -> UI : chonDonVaCapNhatTrangThai(maDon, trangThaiMoi)
+activate UI
+UI -> CTRL : capNhatTienDoBep(maDon, trangThaiMoi)
+activate CTRL
+CTRL -> ENT_BEP : capNhatTrangThaiDon(maDon, trangThaiMoi)
+activate ENT_BEP
+ENT_BEP -> DON : chuyenTrangThai(trangThaiMoi)
+activate DON
+alt Chuyển trạng thái hợp lệ (CHO_NHAN -> DA_NHAN -> DANG_LAM -> DA_XONG)
+  opt trangThaiMoi == DANG_LAM hoặc DA_XONG
+    DON -> CTDON : capNhatTrangThai(trangThaiChiTietMoi)
+  end
+  DON --> ENT_BEP : true
+  ENT_BEP --> CTRL : true
+  CTRL --> UI : capNhatThanhCong
+  UI --> BEP : hienThiTrangThaiDonMoi()
+else Đơn chưa thanh toán hoặc đã DA_HUY / DA_XONG
+  DON --> ENT_BEP : false
+  ENT_BEP --> CTRL : false
+  CTRL --> UI : baoLoi("Không thể chuyển trạng thái đơn")
+  UI --> BEP : hienThiThongBaoLoi()
+end
+deactivate DON
+deactivate ENT_BEP
+deactivate CTRL
+deactivate UI
+@enduml
+
+@startuml UC07_QuanLyThucDonMonAn
+title UC07 – Quản lý thực đơn, món ăn
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Quản lý" as QL
+boundary ":GiaoDienQuanLyThucDon" as UI
+control ":DieuKhienThucDon" as CTRL
+entity ":QuanLy" as ENT_QL
+entity ":DanhMucMon" as DM
+entity ":MonAn" as MON
+
+QL -> UI : dangNhapVaMoQuanLyThucDon(tenDN, matKhau)
+activate UI
+UI -> CTRL : xacThucQuanLy(tenDN, matKhau)
+activate CTRL
+CTRL -> ENT_QL : dangNhap(tenDN, matKhau)
+activate ENT_QL
+ENT_QL --> CTRL : xacThucThanhCong
+deactivate ENT_QL
+CTRL --> UI : choPhepTruyCap
+deactivate CTRL
+
+alt Thêm mới hoặc Chỉnh sửa món ăn
+  QL -> UI : nhapThongTinMonVaLuu(monAn)
+  UI -> CTRL : luuThongTinMon(monAn)
+  activate CTRL
+  CTRL -> ENT_QL : capNhatThucDon(monAn)
+  activate ENT_QL
+  CTRL -> DM : layDanhSachMonThuocDanhMuc()
+  activate DM
+  DM --> CTRL : danhMucHopLe
+  deactivate DM
+  alt Dữ liệu món hợp lệ
+    CTRL -> MON : <<create / update>> MonAn
+    activate MON
+    MON --> CTRL : true
+    deactivate MON
+    ENT_QL --> CTRL : true
+    deactivate ENT_QL
+    CTRL --> UI : luuThanhCong
+    UI --> QL : hienThiThucDonCapNhat()
+  else Dữ liệu không hợp lệ
+    CTRL --> UI : baoLoi("Dữ liệu món ăn không hợp lệ")
+    UI --> QL : hienThiThongBaoLoi()
+  end
+  deactivate CTRL
+else Ngừng bán / Xóa mềm món ăn
+  QL -> UI : chonNgungBanMon(maMon)
+  UI -> CTRL : xoaHoacNgungBanMon(maMon)
+  activate CTRL
+  CTRL -> MON : doiTrangThai(NGUNG_BAN)
+  activate MON
+  MON --> CTRL : true
+  deactivate MON
+  CTRL --> UI : anMonKhoiMenuThanhCong
+  deactivate CTRL
+  UI --> QL : capNhatDanhSachMon()
+end
+deactivate UI
+@enduml
+
+@startuml UC08_QuanLyBanVaMaQR
+title UC08 – Quản lý bàn và mã QR tương ứng
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Quản lý" as QL
+boundary ":GiaoDienQuanLyBanQR" as UI
+control ":DieuKhienQuanTriVaBaoCao" as CTRL
+entity ":QuanLy" as ENT_QL
+entity ":BanAn" as BAN
+entity ":MaQR" as QR
+
+QL -> UI : chonThemBanHoacCapNhatQR(banAn, thietKe)
+activate UI
+UI -> CTRL : taoHoacCapNhatBanQR(banAn, thietKe)
+activate CTRL
+CTRL -> ENT_QL : quanLyBanVaQR(banAn)
+activate ENT_QL
+alt Thêm bàn mới
+  CTRL -> BAN : <<create>> BanAn(soBan, sucChua, viTri)
+  activate BAN
+  BAN -> BAN : capNhatTrangThai(TRONG)
+  BAN --> CTRL : banAnMoi
+  deactivate BAN
+  CTRL -> QR : sinhAnhQR(urlDich, thietKe)
+  activate QR
+  QR --> CTRL : maQRMoi
+  deactivate QR
+  ENT_QL --> CTRL : maQRMoi
+  CTRL --> UI : maQRMoi
+  UI --> QL : hienThiVaChoTaiAnhQR()
+else Cập nhật thiết kế mã QR cho bàn hiện có
+  CTRL -> BAN : layThongTinQR()
+  activate BAN
+  BAN --> CTRL : maQRHienTai
+  deactivate BAN
+  CTRL -> QR : capNhatThietKe(thietKe)
+  CTRL -> QR : sinhAnhQR(urlDich, thietKe)
+  activate QR
+  QR --> CTRL : maQRDaCapNhat
+  deactivate QR
+  ENT_QL --> CTRL : maQRDaCapNhat
+  CTRL --> UI : maQRDaCapNhat
+  UI --> QL : hienThiAnhQRMoi()
+end
+deactivate ENT_QL
+deactivate CTRL
+deactivate UI
+@enduml
+
+@startuml UC09_XemBaoCaoVaThongKe
+title UC09 – Xem báo cáo và thống kê
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Quản lý" as QL
+boundary ":GiaoDienBaoCao" as UI
+control ":DieuKhienQuanTriVaBaoCao" as CTRL
+entity ":QuanLy" as ENT_QL
+entity ":BaoCaoThongKe" as BC
+entity ":DonHang" as DON
+entity ":MonAn" as MON
+entity ":DanhGiaPhanHoi" as DG
+
+QL -> UI : chonKhoangThoiGianThongKe(tuNgay, denNgay)
+activate UI
+UI -> CTRL : taoBaoCaoDashboard(tuNgay, denNgay)
+activate CTRL
+CTRL -> ENT_QL : xemBaoCao(tuNgay, denNgay)
+activate ENT_QL
+alt tuNgay <= denNgay
+  CTRL -> BC : tongHopDoanhThu(tuNgay, denNgay)
+  activate BC
+  BC -> DON : tinhTongTien()
+  activate DON
+  DON --> BC : doanhThuDonHopLe
+  deactivate DON
+  BC --> CTRL : tongDoanhThu
+
+  CTRL -> BC : thongKeMonPhoBien(topN)
+  BC -> MON : layChiTietMon()
+  activate MON
+  MON --> BC : danhSachMonBanChay
+  deactivate MON
+  BC --> CTRL : danhSachMonBanChay
+
+  CTRL -> BC : thongKeMonBiPhanAnh()
+  BC -> DG : docDanhSachPhanHoi()
+  activate DG
+  DG --> BC : danhSachPhanHoi
+  deactivate DG
+  BC --> CTRL : baoCaoTongHop
+  deactivate BC
+
+  ENT_QL --> CTRL : baoCaoTongHop
+  CTRL --> UI : baoCaoTongHop
+  UI --> QL : hienThiDashboardBaoCao()
+else Khoảng thời gian không hợp lệ
+  ENT_QL --> CTRL : baoLoi
+  CTRL --> UI : baoLoi("Khoảng thời gian không hợp lệ")
+  UI --> QL : hienThiThongBaoLoi()
+end
+deactivate ENT_QL
+deactivate CTRL
+deactivate UI
+@enduml
+
+@startuml UC10_DanhGiaPhanHoiMonAn
+title UC10 – Đánh giá, gửi phản hồi về món ăn
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Khách hàng" as KH
+actor "Quản lý" as QL
+boundary ":GiaoDienDanhGia" as UI
+control ":DieuKhienHoTroVaPhanHoi" as CTRL
+entity ":DonHang" as DON
+entity ":DanhGiaPhanHoi" as DG
+entity ":MonAn" as MON
+entity ":QuanLy" as ENT_QL
+
+KH -> UI : moMucPhanHoi(maDon)
+activate UI
+UI -> CTRL : taiDanhSachMonTrongDon(maDon)
+activate CTRL
+CTRL -> DON : tinhTongTien()
+activate DON
+DON --> CTRL : danhSachMonDaDat
+deactivate DON
+CTRL --> UI : danhSachMonDaDat
+deactivate CTRL
+UI --> KH : hienThiDanhSachMonDeChon()
+
+KH -> UI : guiDanhGiaPhanHoi(maDon, maMon, soSao, noiDung)
+UI -> CTRL : luuDanhGiaKhachHang(maDon, maMon, soSao, noiDung)
+activate CTRL
+CTRL -> DG : guiDanhGia(soSao, noiDung)
+activate DG
+alt 1 <= soSao <= 5 và món thuộc đơn đã đặt
+  DG --> CTRL : true (MOI_GUI)
+  CTRL -> MON : capNhatDiemDanhGia(soSao)
+  CTRL --> UI : guiThanhCong
+  UI --> KH : hienThiCamOn("Phản hồi đã gửi về Quản lý")
+  QL -> ENT_QL : xemVaXuLyPhanHoi(maDG, ghiChu)
+  activate ENT_QL
+  ENT_QL -> DG : danhDauDaXuLy()
+  deactivate ENT_QL
+else Dữ liệu không hợp lệ
+  DG --> CTRL : false
+  CTRL --> UI : baoLoi("Thông tin đánh giá không hợp lệ")
+  UI --> KH : hienThiThongBaoLoi()
+end
+deactivate DG
+deactivate CTRL
+deactivate UI
+@enduml
+
+@startuml UC11_ThanhToanBangQR
+title UC11 – Thanh toán bằng QR
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Khách hàng" as KH
+actor "Cổng thanh toán SePay" as SEPAY
+boundary ":GiaoDienThanhToanQR" as UI
+control ":DieuKhienThanhToanQR" as CTRL
+entity ":DonHang" as DON
+entity ":ThanhToanQR" as TT
+entity ":MonAn" as MON
+
+UI -> CTRL : khoiTaoThanhToanQR(maDon)
+activate UI
+activate CTRL
+CTRL -> DON : tinhTongTien()
+activate DON
+DON --> CTRL : tongTien
+deactivate DON
+CTRL -> TT : taoMaQRThanhToan(maDon, tongTien)
+activate TT
+TT --> CTRL : chuoiQRThanhToan (CHO_CHUYEN_KHOAN)
+deactivate TT
+CTRL --> UI : thongTinThanhToanQR
+deactivate CTRL
+UI --> KH : hienThiMaVietQR(soTien, maDon)
+
+KH -> SEPAY : quetQRVaChuyenKhoan()
+SEPAY -> CTRL : nhanXacNhanChuyenKhoan(maTT, maGDSePay, soTienNhan)
+activate CTRL
+CTRL -> TT : xacNhanThanhToanThanhCong(maGDSePay, soTienNhan)
+activate TT
+alt Giao dịch hợp lệ (chưa trùng maGDSePay & đủ tiền)
+  TT --> CTRL : true (THANH_CONG)
+  CTRL -> DON : chuyenTrangThai(CHO_NHAN)
+  activate DON
+  DON -> DON : guiThongBaoBep()
+  deactivate DON
+  CTRL -> MON : tangLuotDatThang(soLuong)
+  CTRL --> UI : thongBaoThanhToanThanhCong()
+  UI --> KH : chuyenManHinhTheoDoiDon(UC04)
+else Trùng giao dịch / Thiếu tiền / Hết hạn
+  TT --> CTRL : false
+  CTRL --> UI : thongBaoCanhBaoThanhToan()
+  UI --> KH : hienThiLoiVaHuongDanLienHeNhanVien()
+end
+deactivate TT
+deactivate CTRL
+deactivate UI
+@enduml
+
+@startuml UC12_HuyMonHoacHuyDonHang
+title UC12 – Hủy món hoặc hủy đơn hàng
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+
+actor "Nhà bếp" as BEP
+boundary ":GiaoDienBep" as UI
+control ":DieuKhienGioHangVaDonHang" as CTRL
+entity ":NhaBep" as ENT_BEP
+entity ":DonHang" as DON
+entity ":ChiTietDonHang" as CTDON
+entity ":MonAn" as MON
+entity ":ThanhToanQR" as TT
+
+BEP -> UI : chonHuyMonHoacDon(maDon, maChiTiet, lyDo)
+activate UI
+UI -> CTRL : xuLyHuyMonHoacDon(maDon, maChiTiet, lyDo)
+activate CTRL
+CTRL -> ENT_BEP : huyMonHoacDon(maDon, maChiTiet, lyDo)
+activate ENT_BEP
+alt Món/đơn chưa hoàn thành (chưa DA_XONG)
+  alt Hủy lẻ một món trong đơn
+    CTRL -> CTDON : huyMonTrongDon(lyDo)
+    CTRL -> MON : doiTrangThai(TAM_HET)
+    CTRL -> DON : tinhTongTien()
+    activate DON
+    DON --> CTRL : tongTienMoi
+    deactivate DON
+    CTRL -> TT : danhDauHoanTien(soTienMonHuy)
+  else Hủy toàn bộ đơn hàng
+    CTRL -> DON : huyDon(lyDo)
+    activate DON
+    DON --> CTRL : true (DA_HUY)
+    deactivate DON
+    CTRL -> TT : danhDauHoanTien(tongTienDon)
+  end
+  ENT_BEP --> CTRL : true
+  CTRL --> UI : huyThanhCongVaBaoNhanVienHoanTien
+  UI --> BEP : capNhatTrangThaiDonVaThongBaoKhach()
+else Món/đơn đã DA_XONG
+  ENT_BEP --> CTRL : false
+  CTRL --> UI : baoLoi("Không thể hủy món đã hoàn thành")
+  UI --> BEP : hienThiThongBaoLoi()
+end
+deactivate ENT_BEP
+deactivate CTRL
+deactivate UI
+@enduml
